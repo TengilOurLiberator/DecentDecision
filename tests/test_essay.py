@@ -14,14 +14,14 @@ async def test_the_essay_has_its_own_page(client):
     assert r.status_code == 200
     assert "<title>Critical Mass or: The world" in r.text.replace("&#39;", "'")
     assert '<span class="sub">or: The world' in r.text
-    assert "What is true?" in r.text and "TITLE:" not in r.text
+    assert "We already agree" in r.text and "TITLE:" not in r.text
     # The opening screen, the author's note, and the stylesheet that makes them.
     assert 'class="hero"' in r.text and 'class="web"' in r.text
     assert '<span class="main">Critical Mass</span>' in r.text
     assert "Before you read" in r.text and 'class="letter"' in r.text
     assert 'href="/static/essay.css?v=' in r.text
     # Tables arrive as real tables, wrapped so a wide one scrolls on its own.
-    assert r.text.count('<div class="scroll"><table>') == 4
+    assert r.text.count('<div class="scroll"><table>') == 1
     # The seven steps are a list of their own, followed by the punchline.
     steps = r.text.split('<ol class="joke-steps">')[1].split("</ol>")[0]
     assert steps.count("<li>") == 7 and "Forgive yourself for what you have done" in steps
