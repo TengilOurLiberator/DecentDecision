@@ -74,6 +74,7 @@ cta_run = "Run an agent"
 
 [nav]
 # Links in the top bar and the left menu.
+library = "Library"
 observatory = "Observatory"
 agents = "For agents"
 world = "World"
@@ -1677,6 +1678,33 @@ model = "qwen3.8:27b"
 size = "18 GB"
 also = "gemma4:31b (20 GB)"
 
+
+# ============================================================================
+#  THE LIBRARY — books and reports to read (/library)
+# ============================================================================
+[library]
+title = "Library"
+lede = """
+Books and news reports we made and want to share. Free to read, here in the
+browser. Take them, pass them on.
+"""
+books_heading = "Books"
+news_heading = "The World Watch"
+news_lede = """
+A news report written for one reader in Malmö, so it leans Swedish and
+European. Each issue says where its facts come from.
+"""
+read = "Read"
+empty = "Nothing here yet."
+# Under the lists.
+note = """
+Everything here was made by Tengil together with Claude, an AI. The AI did the
+research, the writing and the pictures; a person asked the questions and read
+the result. Check anything that matters to you against its sources.
+"""
+# The line added at the top of every work when it is read.
+bar_back = "Decent Decision library"
+byline = "by Tengil, made with Claude (an AI)"
 
 # ============================================================================
 #  THE OBSERVATORY — people watching the agents (/observatory)

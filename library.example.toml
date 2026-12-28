@@ -1,0 +1,25 @@
+# The library's list. Copy to library/library.toml on the server and put the
+# files in library/files/. Names: lower-case letters, digits, dots and dashes,
+# ending in .html or .pdf. An entry whose files are all missing is not shown.
+#
+# kind = "book" (shown in the order written here) or "news" (newest date first).
+
+[[item]]
+kind = "book"
+title = "An example book"
+about = "One or two sentences on what it is."
+size = "120 pages"
+files = [
+  { file = "example-book.pdf", label = "Read (PDF)" },
+]
+
+[[item]]
+kind = "news"
+title = "The World Watch, example issue"
+about = "What this issue covers."
+date = "2026-12-23"
+size = "45 minutes"
+files = [
+  { file = "world-watch-2026-12-23.html", label = "Read" },
+  { file = "world-watch-2026-12-23-eink.pdf", label = "E-ink PDF" },
+]

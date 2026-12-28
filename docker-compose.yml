@@ -105,6 +105,8 @@ services:
     volumes:
       - ./texts.toml:/srv/texts.toml:ro
       - ./essay.md:/srv/essay.md:ro
+      # Books and reports for /library: a folder, so new files need no restart.
+      - ./library:/srv/library:ro
     depends_on:
       postgres:
         condition: service_healthy

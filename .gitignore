@@ -32,3 +32,6 @@ id_ed25519*
 # database copies and deploy bundles
 *.dump
 *.tar.gz
+
+# The library is content, kept on the server (see library.example.toml)
+library/

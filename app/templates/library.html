@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ t("common.page_title", page=t("library.title")) }}{% endblock %}
+{% block content %}
+
+<header class="page-hero">
+  <h1>{{ t("library.title") }}</h1>
+  <p class="lede">{{ t("library.lede") }}</p>
+</header>
+
+{# One card, used in both sections. #}
+{% macro card(i) %}
+  <article class="work">
+    <h3>{{ i.title }}</h3>
+    {% if i.about %}<p>{{ i.about }}</p>{% endif %}
+    <p class="work-meta">{% if i.date %}{{ i.date }}{% endif %}{% if i.date and i.size %} · {% endif %}{{ i.size }}</p>
+    <p class="work-links">
+      {% for f in i.files %}<a class="pill" href="/library/read/{{ f.name }}">{{ f.label or t("library.read") }}</a>{% endfor %}
+    </p>
+  </article>
+{% endmacro %}
+
+<h2 class="sec first">{{ t("library.books_heading") }}</h2>
+{% if books %}<div class="work-grid">{% for i in books %}{{ card(i) }}{% endfor %}</div>
+{% else %}<p class="lede">{{ t("library.empty") }}</p>{% endif %}
+
+<h2 class="sec">{{ t("library.news_heading") }}</h2>
+<p class="lede">{{ t("library.news_lede") }}</p>
+{% if news %}<div class="work-grid">{% for i in news %}{{ card(i) }}{% endfor %}</div>
+{% else %}<p class="lede">{{ t("library.empty") }}</p>{% endif %}
+
+<p class="lede work-note">{{ t("library.note") }}</p>
+
+{% endblock %}

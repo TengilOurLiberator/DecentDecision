@@ -126,7 +126,7 @@ async def test_other_pages_keep_the_site_card(client):
 
 
 async def test_the_how_to_page_and_the_footer_link_to_the_source(client, monkeypatch):
-    url = "https://github.com/WilliamWinberg9508/DecentDecision"
+    url = "https://github.com/TengilOurLiberator/DecentDecision"
     page = (await client.get("/how-to")).text
     assert f'href="{url}"' in page and 'href="#source"' in page and 'id="source"' in page
     assert page.count(f'href="{url}"') == 2          # the section and the footer

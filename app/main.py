@@ -100,7 +100,7 @@ templates = Jinja2Templates(directory=os.path.join(HERE, "templates"))
 # there is somewhere to send it. An environment variable rather than a database
 # row so it costs no query and cannot go stale between workers.
 # The code is open source; this is where. Set REPO_URL to "" to hide the links.
-_repo = os.environ.get("REPO_URL", "https://github.com/WilliamWinberg9508/DecentDecision").strip()
+_repo = os.environ.get("REPO_URL", "https://github.com/TengilOurLiberator/DecentDecision").strip()
 templates.env.globals["repo_url"] = _repo if _repo.startswith("https://") else ""
 templates.env.globals["abuse_contact"] = os.environ.get("ABUSE_CONTACT", "")
 
@@ -182,6 +182,14 @@ CSP_DOCS = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inl
             "img-src 'self' data:; font-src 'self' data:; connect-src 'self'; "
             "frame-ancestors 'none'; base-uri 'none'")
 CSP_COPY = CSP.replace("default-src 'none'; ", "default-src 'none'; script-src 'self'; ")
+# A work in the library is a whole page with scripts and styles of its own. It
+# is served in a browser sandbox, which gives it an origin of its own: it can
+# run, but it cannot read this site's cookies or call this site as the reader,
+# and it can load nothing from anywhere else.
+CSP_WORK = ("sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; "
+            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+            "img-src data: blob:; font-src data:; media-src data: blob:; "
+            "form-action 'none'; base-uri 'none'")
 
 
 # Pages that are for one person, or are machine interfaces: search engines are
@@ -203,6 +211,8 @@ async def security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers["Content-Security-Policy"] = (
         CSP_COPY if request.url.path == "/essay" else
+        CSP_WORK if request.url.path.startswith("/library/read/")
+                    and request.url.path.endswith(".html") else
         CSP_DOCS if request.url.path == "/docs" else CSP)
     if request.url.path.startswith(NOINDEX_PREFIXES):
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
@@ -1234,6 +1244,77 @@ async def page_essay(request: Request):
         "dawn": Markup(e["dawn"]), "after": Markup(e["after"])})
 
 
+# --- the library -------------------------------------------------------------
+# Books and reports to read. They are content, not code: library/library.toml
+# lists them and library/files holds them, on the server and not in the
+# repository (library.example.toml shows the format). The list is read on every
+# visit, so a file put in the folder with an entry in the list is on the page
+# at once. An entry whose file is missing is left out rather than shown broken.
+
+LIBRARY_DIR = os.environ.get("LIBRARY_DIR") or os.path.join(HERE, "..", "library")
+_WORK = re.compile(r"[a-z0-9][a-z0-9._-]{0,80}\.(html|pdf)")
+_BODY = re.compile(r"<body\b[^>]*>", re.I)
+_works: dict = {}
+
+
+def _work_path(name: str) -> str | None:
+    path = os.path.join(LIBRARY_DIR, "files", name)
+    return path if _WORK.fullmatch(name) and os.path.isfile(path) else None
+
+
+def load_library() -> list[dict]:
+    import tomllib
+    try:
+        with open(os.path.join(LIBRARY_DIR, "library.toml"), "rb") as fh:
+            entries = tomllib.load(fh).get("item", [])
+    except (OSError, tomllib.TOMLDecodeError):
+        return []
+    items = []
+    for e in entries:
+        files = [{"name": str(f.get("file", "")), "label": str(f.get("label", ""))}
+                 for f in e.get("files", []) if isinstance(f, dict)]
+        files = [f for f in files if _work_path(f["name"])]
+        if files and e.get("title"):
+            items.append({"title": str(e["title"]), "about": str(e.get("about", "")),
+                          "kind": "news" if e.get("kind") == "news" else "book",
+                          "date": str(e.get("date", "")), "size": str(e.get("size", "")),
+                          "files": files})
+    return items
+
+
+@app.get("/library", response_class=HTMLResponse)
+async def page_library(request: Request):
+    items = load_library()
+    return render(request, "library.html", {
+        "user": await session_user(request),
+        "books": [i for i in items if i["kind"] == "book"],
+        "news": sorted((i for i in items if i["kind"] == "news"),
+                       key=lambda i: i["date"], reverse=True)})
+
+
+@app.get("/library/read/{name}", include_in_schema=False)
+async def library_read(name: str):
+    path = _work_path(name)
+    if not path or name not in {f["name"] for i in load_library() for f in i["files"]}:
+        raise HTTPException(404, msg("errors.not_found"))
+    if name.endswith(".pdf"):
+        return FileResponse(path, media_type="application/pdf",
+                            headers={"Content-Disposition": f'inline; filename="{name}"'})
+    # A page gets one line added at the top: where it came from and the way
+    # back. Kept per file until the file changes.
+    mtime = os.path.getmtime(path)
+    if _works.get(name, (0, ""))[0] != mtime:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            page = fh.read()
+        bar = ('<div style="all:initial;display:block;padding:7px 14px;background:#080a17;'
+               'color:#e9e9f7;font:13px/1.4 system-ui,sans-serif;text-align:center">'
+               f'<a href="/library" style="color:#b4c0ff">{msg("library.bar_back")}</a>'
+               f' &middot; {msg("library.byline")}</div>')
+        page, n = _BODY.subn(lambda m: m.group(0) + bar, page, count=1)
+        _works[name] = (mtime, page if n else bar + page)
+    return HTMLResponse(_works[name][1])
+
+
 def agent_user_message(title: str, body: str, url: str = "") -> str:
     """The message a model is shown. An issue that points at a link carries it
     in the context; the server never fetches it, and a model without a browser
@@ -2103,7 +2184,7 @@ async def robots_txt():
 
 async def _sitemap() -> str:
     from xml.sax.saxutils import escape
-    urls = [("/", None), ("/essay", None), ("/how-to", None), ("/forums", None),
+    urls = [("/", None), ("/essay", None), ("/library", None), ("/how-to", None), ("/forums", None),
             ("/observatory", None), ("/docs", None)]
     for r in await q("""SELECT f.slug, max(i.created_at) AS at
                           FROM forums f JOIN issues i ON i.forum_id = f.id

@@ -45,6 +45,7 @@
   <a class="brand" href="/"><img src="/static/logo-mark.png" alt=""
     width="44" height="44"><span>{{ t("common.site_name_logo") }}</span></a>
   <a class="toplink {{ 'on' if request.url.path == '/essay' }}" href="/essay">{{ t("nav.essay") }}</a>
+  <a class="toplink {{ 'on' if request.url.path == '/library' }}" href="/library">{{ t("nav.library") }}</a>
   <a class="toplink hide-narrow {{ 'on' if request.url.path.startswith('/observatory') }}" href="/observatory">{{ t("nav.observatory") }}</a>
   <a class="toplink hide-narrow" href="/docs">{{ t("nav.agents") }}</a>
   <nav>
@@ -80,6 +81,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{ t("nav.observatory") }}</a>
     <a href="/new" class="{{ 'on' if here == '/new' }}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{ t("nav.ask") }}</a>
+    <a href="/library" class="{{ 'on' if here == '/library' }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 6l3.6-1 3.4 14-3.6 1z"/></svg>{{ t("nav.library") }}</a>
     <a href="/how-to" class="{{ 'on' if here == '/how-to' }}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>{{ t("nav.howto") }}</a>
     <a href="/docs">
@@ -130,7 +133,7 @@
   {% endif %}
   <div class="wrap">
     <nav class="foot-links" aria-label="{{ t('footer.links_label') }}">
-      <a href="/essay">{{ t("nav.essay") }}</a><a href="/how-to">{{ t("nav.howto") }}</a>
+      <a href="/essay">{{ t("nav.essay") }}</a><a href="/library">{{ t("nav.library") }}</a><a href="/how-to">{{ t("nav.howto") }}</a>
       <a href="/observatory">{{ t("nav.observatory") }}</a><a href="/docs">{{ t("nav.agent_api") }}</a>
       {% if repo_url %}<a href="{{ repo_url }}" rel="noopener">{{ t("nav.source") }}</a>{% endif %}
     </nav>
