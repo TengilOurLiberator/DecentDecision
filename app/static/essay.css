@@ -110,7 +110,7 @@ ol.joke-steps .num { font-weight: 400; text-align: left; font-variant-numeric: t
 ol.joke-steps li:hover .txt { text-shadow: -.045em 0 var(--good), .045em 0 var(--bad); }
 .dawn .punch { margin: clamp(70px, 9vw, 130px) 0 0; font: 900 clamp(44px, 8.6vw, 136px)/.92 var(--ui); letter-spacing: -.055em; text-wrap: balance; }
 .twentyfive { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; width: min(420px, 78vw); margin: clamp(50px, 6vw, 90px) 0; isolation: isolate; }
-.twentyfive i { aspect-ratio: 1; margin: -7%; border-radius: 50%; mix-blend-mode: multiply; background: var(--good); animation: spread 5.2s ease-in-out infinite; animation-delay: var(--d); }
+.twentyfive i { aspect-ratio: 1; border-radius: 50%; background: var(--good); animation: spread 5.2s ease-in-out infinite; animation-delay: var(--d); }
 .twentyfive i:nth-child(even) { background: var(--bad); }
 @keyframes spread { 0%, 86%, 100% { scale: .3; } 14%, 62% { scale: 1; } }
 .dawn .sig { font: italic 28px/1.4 var(--text); margin: 0 0 clamp(50px, 6vw, 90px); }

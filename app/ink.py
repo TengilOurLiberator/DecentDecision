@@ -49,6 +49,28 @@ def layout(s: int, c: int, o: int, n: int) -> dict:
     return {"total": total, "r1": r1, "r2": r2, "x1": x1, "x2": x1 + d}
 
 
+def lens(x1: float, y1: float, r1: float, x2: float, y2: float, r2: float) -> str:
+    """The part two discs share, as a path of its own, or "" when they do not
+    meet. The page also blends the discs, but a blend is computed in the
+    screen's own colours: on a wide-gamut screen cyan times red is brown. The
+    path is painted on top in the colour the two inks are meant to make."""
+    d = math.hypot(x2 - x1, y2 - y1)
+    if not r1 or not r2 or d >= r1 + r2:
+        return ""
+    if d <= abs(r1 - r2):                     # the smaller disc, whole
+        x, y, r = (x1, y1, r1) if r1 < r2 else (x2, y2, r2)
+        arcs = f"M{x - r:.4f} {y:.4f}a{r:.4f} {r:.4f} 0 1 1 {2 * r:.4f} 0a{r:.4f} {r:.4f} 0 1 1 {-2 * r:.4f} 0z"
+    else:
+        a = (d * d + r1 * r1 - r2 * r2) / (2 * d)
+        h = math.sqrt(max(r1 * r1 - a * a, 0.0))
+        ux, uy = (x2 - x1) / d, (y2 - y1) / d
+        mx, my = x1 + a * ux, y1 + a * uy
+        arcs = (f"M{mx + h * uy:.4f} {my - h * ux:.4f}"
+                f"A{r1:.4f} {r1:.4f} 0 {int(a < 0)} 1 {mx - h * uy:.4f} {my + h * ux:.4f}"
+                f"A{r2:.4f} {r2:.4f} 0 {int(d - a < 0)} 1 {mx + h * uy:.4f} {my - h * ux:.4f}z")
+    return f'<path class="o" d="{arcs}"/>'
+
+
 def venn(row, big: bool = False, name: str = "") -> Markup:
     """The picture of one tally. `row` has supported, contested, opposed and
     irrelevant. `name` ties the small picture in a list to the big one on the
@@ -70,6 +92,7 @@ def venn(row, big: bool = False, name: str = "") -> Markup:
             if p["r" + k]:
                 out.append(f'<circle class="{"g" if k == "1" else "b"}" '
                            f'cx="{p["x" + k]:.4f}" cy="{y}" r="{p["r" + k]:.4f}"/>')
+        out.append(lens(p["x1"], y, p["r1"], p["x2"], y, p["r2"]))
         if big:
             l1, e1 = p["x1"] - p["r1"], p["x1"] + p["r1"]
             l2, e2 = p["x2"] - p["r2"], p["x2"] + p["r2"]
@@ -101,9 +124,12 @@ def cover(title: str) -> Markup:
     out = ['<svg class="jacket" viewBox="0 0 3 4" preserveAspectRatio="xMidYMid slice" aria-hidden="true">']
     # Both discs reach into the sheet and stay below the title at its top.
     side = rng.choice((-1, 1))
+    discs = []
     for ink, s in (("g", side), ("b", -side)):
         r = rng.uniform(.75, 1.35)
         x = 1.5 + s * rng.uniform(.35, .95)
         y = max(rng.uniform(2.1, 3.3), 1.5 + r)
         out.append(f'<circle class="{ink}" cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}"/>')
+        discs += [round(x, 2), round(y, 2), round(r, 2)]
+    out.append(lens(*discs))
     return Markup("".join(out) + "</svg>")

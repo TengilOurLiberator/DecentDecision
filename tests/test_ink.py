@@ -45,6 +45,13 @@ def test_the_areas_are_the_shares_of_the_ballots():
             assert abs(lens(c["g"], c["b"]) / one - row["contested"] / n) < .012, row
 
 
+def test_the_shared_part_is_painted_and_not_left_to_the_blend():
+    """On a wide-gamut screen the browser's own blend of the two inks is brown."""
+    f = lambda s, c, o, i: str(ink.venn(dict(supported=s, contested=c, opposed=o, irrelevant=i)))
+    assert '<path class="o"' in f(2, 1, 2, 0) and '<path class="o"' in f(3, 1, 0, 1)
+    assert "<path" not in f(2, 0, 2, 0) and "<path" not in f(5, 0, 0, 0)
+
+
 def test_the_reading_is_the_largest_share_and_a_tie_is_split():
     f = lambda s, c, o, i: ink.reading(dict(supported=s, contested=c, opposed=o, irrelevant=i))
     assert f(3, 1, 0, 1) == "supported" and f(0, 4, 1, 0) == "contested"
@@ -67,4 +74,5 @@ async def test_every_page_may_load_its_own_fonts_and_nothing_else(client):
     files = set(re.findall(r"url\((fonts/[^)]+)\)", css))
     assert files and "http" not in "".join(re.findall(r"url\([^)]*\)", css))
     for f in files:
-        assert (await client.get(f"/static/{f}")).status_code == 200, f
+        r = await client.get(f"/static/{f}")
+        assert r.status_code == 200 and r.headers["content-type"] == "font/woff2", f

@@ -109,6 +109,11 @@ h1 + .lede, h1 + .issue-meta, h1 + .notice { margin-top: 24px; }
    Two discs, drawn to scale by app/ink.py. */
 .venn { width: 100%; height: auto; isolation: isolate; overflow: visible; }
 .venn circle { mix-blend-mode: var(--blend); }
+/* What the discs share is painted once more, in the colour it should be: a
+   wide-gamut screen blends in its own colours, where cyan on red is brown.
+   While two discs are moving, the blend alone has to do. */
+.o { fill: var(--both); transition: opacity .15s .2s; }
+:is(.issue, .brand, .book-cover):hover .o { opacity: 0; transition: none; }
 .venn .g, .mark .g, .jacket .g { fill: var(--good); }
 .venn .b, .mark .b, .jacket .b { fill: var(--bad); }
 .venn .ring { fill: none; stroke: var(--soft); stroke-width: .035; stroke-dasharray: .09 .07; }
@@ -217,6 +222,8 @@ footer.site { padding: 44px var(--g) 60px; border-top: 2px solid var(--ink); dis
 #try-good:checked ~ .disc.g, #try-bad:checked ~ .disc.b { scale: 1; }
 @starting-style { #try-good:checked ~ .disc.g, #try-bad:checked ~ .disc.b { scale: 0; } }
 .try-stage .disc.b { transition-delay: .06s; }
+.try-stage .disc.both { scale: 1; left: var(--gap); mix-blend-mode: normal; background: var(--both); clip-path: circle(calc(var(--d) / 2) at calc(var(--d) / 2 - var(--gap)) 50%); opacity: 0; transition: none; }
+.try-stage:has(#try-good:checked):has(#try-bad:checked) .disc.both { opacity: 1; transition: opacity .15s .5s; }
 .lens { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--d) * .045); padding: 0 calc(var(--d) * .43) 0 calc(var(--d) * .085); cursor: pointer; clip-path: circle(50%); }
 .lens.b { padding: 0 calc(var(--d) * .085) 0 calc(var(--d) * .43); }
 .lens strong { font-weight: 900; font-size: calc(var(--d) * .118); line-height: .92; letter-spacing: -.045em; }
@@ -311,6 +318,8 @@ footer.site { padding: 44px var(--g) 60px; border-top: 2px solid var(--ink); dis
 .room::before { background: var(--good); } .room::after { background: var(--bad); }
 .room.day::before { right: calc(var(--s) * -.22); } .room.day::after { right: calc(var(--s) * -.78); }
 .room.night::before { left: calc(var(--s) * -.78); } .room.night::after { left: calc(var(--s) * -.22); }
+.shared { position: absolute; z-index: 0; width: var(--s); aspect-ratio: 1; border-radius: 50%; bottom: calc(var(--s) * -.32); background: var(--both); }
+.room.day .shared { right: calc(var(--s) * -.78); clip-path: circle(50% at -6% 50%); } .room.night .shared { left: calc(var(--s) * -.22); clip-path: circle(50% at -6% 50%); }
 
 /* --- one issue -------------------------------------------------------------------------------- */
 .q-hero h1 { font-size: clamp(38px, 6.4vw, 104px); max-width: 17ch; }
@@ -365,6 +374,7 @@ footer.site { padding: 44px var(--g) 60px; border-top: 2px solid var(--ink); dis
 .tag::after { margin-left: -13px; }
 .tag:is(.supported, .contested)::before { background: var(--good); box-shadow: none; }
 .tag:is(.opposed, .contested)::after { background: var(--bad); box-shadow: none; }
+.tag.contested::after { mix-blend-mode: normal; background: radial-gradient(circle at -2.5px 50%, var(--both) 8.2px, var(--bad) 8.8px); }
 .ballots { columns: 2 380px; column-gap: clamp(36px, 5vw, 80px); margin-top: 30px; }
 .ballot { break-inside: avoid; padding: 20px 0 26px; border-top: 1px solid var(--line); }
 .ballot-head { display: flex; flex-wrap: wrap; gap: 3px 16px; align-items: center; font-size: 15px; }
@@ -531,11 +541,13 @@ th { font-weight: 800; }
   .duo-a, .toc { position: static; }
   .room.day::before, .room.night::before { left: calc(50% - var(--s) * .78); right: auto; }
   .room.day::after, .room.night::after { left: calc(50% - var(--s) * .22); right: auto; }
+  .room.day .shared, .room.night .shared { left: calc(50% - var(--s) * .22); right: auto; }
   .room { --s: 62vw; }
   .opening-words h1 { font-size: clamp(50px, 16vw, 100px); }
   /* On a phone the discs stand one above the other. */
   .try-stage { --d: min(86vw, 430px); --gap: calc(var(--d) * .66); width: var(--d); height: calc(var(--d) + var(--gap)); }
-  .try-stage .b { left: 0; top: var(--gap); }
+  .try-stage .b, .try-stage .disc.both { left: 0; top: var(--gap); }
+  .try-stage .disc.both { clip-path: circle(calc(var(--d) / 2) at 50% calc(var(--d) / 2 - var(--gap))); }
   .lens, .lens.b { align-items: center; text-align: center; justify-content: flex-start; padding: calc(var(--d) * .13) 12% 0; gap: calc(var(--d) * .04); }
   .lens.b { justify-content: flex-end; padding: 0 12% calc(var(--d) * .13); }
   .lens strong { font-size: calc(var(--d) * .125); max-width: 5em; } .yn { font-size: 16px; }

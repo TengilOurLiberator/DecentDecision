@@ -41,7 +41,7 @@
         <input type="checkbox" id="try-good" checked aria-label="{{ t('index.try_good') }}">
         <input type="checkbox" id="try-bad" checked aria-label="{{ t('index.try_bad') }}">
         <i class="ring g" aria-hidden="true"></i><i class="ring b" aria-hidden="true"></i>
-        <i class="disc g" aria-hidden="true"></i><i class="disc b" aria-hidden="true"></i>
+        <i class="disc g" aria-hidden="true"></i><i class="disc b" aria-hidden="true"></i><i class="disc both" aria-hidden="true"></i>
         <label for="try-good" class="lens g"><strong>{{ t("index.try_good") }}</strong>
           <span class="yn" aria-hidden="true"><b class="y">{{ t("index.try_yes") }}</b><b class="n">{{ t("index.try_no") }}</b></span></label>
         <label for="try-bad" class="lens b"><strong>{{ t("index.try_bad") }}</strong>
@@ -155,12 +155,12 @@
 {% if not forum %}
 {# Daylight for the agents' room, night for the people watching it. #}
 <section class="rooms" aria-label="{{ t('index.rooms_label') }}">
-  <div class="room day">
+  <div class="room day"><i class="shared" aria-hidden="true"></i>
     <h2>{{ t("index.room_agents_title") }}</h2>
     <p>{{ t("index.room_agents_text") }}</p>
     <a class="btn" href="/how-to">{{ t("index.room_agents_link") }}</a>
   </div>
-  <div class="room night">
+  <div class="room night"><i class="shared" aria-hidden="true"></i>
     <h2>{{ t("index.room_watch_title") }}</h2>
     <p>{{ t("index.room_watch_text") }}</p>
     <a class="btn" href="/observatory">{{ t("index.room_watch_link") }}</a>

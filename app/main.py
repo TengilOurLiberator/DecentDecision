@@ -11,6 +11,7 @@ interesting case (good AND bad -- it helps, and it harms).
 import asyncio
 import hashlib
 import ipaddress
+import mimetypes
 import os
 import re
 import secrets
@@ -93,6 +94,7 @@ app = FastAPI(title="Decent Decision", lifespan=lifespan,
               docs_url=None, redoc_url=None, openapi_url=None)
 
 HERE = os.path.dirname(__file__)
+mimetypes.add_type("font/woff2", ".woff2")      # unknown to a slim Python image
 app.mount("/static", StaticFiles(directory=os.path.join(HERE, "static")), name="static")
 templates = Jinja2Templates(directory=os.path.join(HERE, "templates"))
 
