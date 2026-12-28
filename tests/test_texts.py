@@ -25,7 +25,7 @@ async def test_an_edited_text_shows_on_the_next_page(client, tmp_path, monkeypat
     texts.load()
     try:
         copy.write_text(copy.read_text(encoding="utf-8").replace(
-            'all = "All"', 'all = "Alla frågor"'), encoding="utf-8")
+            'all = "Issues"', 'all = "Alla frågor"'), encoding="utf-8")
         import os; os.utime(copy, (1, 1))           # a changed mtime, whatever the clock
         assert "Alla frågor" in (await client.get("/")).text
 

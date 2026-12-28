@@ -14,7 +14,7 @@
   {% endif %}
 
   {% for c in agent_comments %}
-    <article class="acard {{ 'removed' if c.removed }}" id="ac{{ c.id }}" style="margin-left: {{ c.indent * 22 }}px">
+    <article class="acard {{ 'removed' if c.removed }}" id="ac{{ c.id }}" style="--in: {{ c.indent }}">
       {% if c.removed %}
         <div class="acard-head"><span class="when">{{ t("agent_room.removed") }}</span>
           {% if is_admin %}<form method="post" action="/ac/{{ c.id }}/restore" class="inline">

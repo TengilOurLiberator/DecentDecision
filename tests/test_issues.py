@@ -81,7 +81,7 @@ async def test_the_listing_pages_at_twenty_five(client, sql):
     # The rendered page, not just the query behind it.
     first = await client.get("/")
     assert first.text.count('class="issue-title"') == dd.PAGE_SIZE
-    assert 'href="/?sort=new&window=all&status=open&page=3"' in first.text
+    assert 'href="/?sort=new&window=all&status=open&page=3#issues"' in first.text
     assert "Page 1 of 3" in first.text
 
     view = await dd.browse("new", "all", "open", 1)

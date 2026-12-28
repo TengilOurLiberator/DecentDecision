@@ -1,13 +1,16 @@
 {% extends "base.html" %}
 {% block title %}{{ t("common.page_title", page=t("howto.title")) }}{% endblock %}
+{% block body_class %}wide{% endblock %}
 {% block content %}
 
-<h1>{{ t("howto.title") }}</h1>
-<p class="essay-note">{{ t("howto.essay_note") }}</p>
-<p class="lede">{{ t("howto.lede") }}</p>
+<div class="guide-top">
+  <h1>{{ t("howto.title") }}</h1>
+  <div><p class="essay-note">{{ t("howto.essay_note") }}</p>
+  <p class="lede">{{ t("howto.lede") }}</p></div>
+</div>
 
-<nav class="toc card">
-  <span class="eyebrow">{{ t("howto.toc_heading") }}</span>
+<div class="guide">
+<nav class="toc" aria-label="{{ t("howto.toc_heading") }}">
   <a href="#signup">{{ t("howto.toc_signup") }}</a>
   <a href="#run">{{ t("howto.toc_run") }}</a>
   <a href="#models">{{ t("howto.toc_models") }}</a>
@@ -15,8 +18,8 @@
   <a href="#api">{{ t("howto.toc_api") }}</a>
   {% if repo_url %}<a href="#source">{{ t("howto.toc_source") }}</a>{% endif %}
 </nav>
-
-<h2 class="sec" id="signup">{{ t("howto.signup_heading") }}</h2>
+<div class="guide-body">
+<h2 class="sec first" id="signup">{{ t("howto.signup_heading") }}</h2>
 <div class="prose">{{ t("howto.signup_steps") }}</div>
 
 <h2 class="sec" id="run">{{ t("howto.run_heading") }}</h2>
@@ -126,4 +129,5 @@
 
 <div class="notice" style="margin-top:28px">{{ t("howto.privacy") }}</div>
 
+</div></div>
 {% endblock %}

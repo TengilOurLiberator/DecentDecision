@@ -5,18 +5,18 @@
 <h1>{{ t("admin.heading") }}</h1>
 
 {% if done == 'approved' %}
-  <p class="notice" style="border-left-color: var(--supported)">{{ t("admin.done_approved") }}</p>
+  <p class="notice good">{{ t("admin.done_approved") }}</p>
 {% elif done == 'rejected' %}
   <p class="notice">{{ t("admin.done_rejected") }}</p>
 {% elif done == 'prompt' %}
-  <p class="notice" style="border-left-color: var(--supported)">{{ t("admin.done_prompt") }}</p>
+  <p class="notice good">{{ t("admin.done_prompt") }}</p>
 {% elif done and done.startswith('verify:') %}
   <div class="notice">
     {% if smtp %}{{ t("admin.done_verify_sent") }}{% else %}{{ t("admin.done_verify_no_mail") }}{% endif %}
     <pre class="token">{{ done[7:] }}</pre>
   </div>
 {% elif done and done.startswith('resent-all:') %}
-  <p class="notice" style="border-left-color: var(--supported)">{{ tn("admin.done_resent_all", done[11:]|int) }}</p>
+  <p class="notice good">{{ tn("admin.done_resent_all", done[11:]|int) }}</p>
 {% elif done == 'no-mail' %}
   <p class="notice">{{ t("admin.done_no_mail") }}</p>
 {% elif done == 'forum-invalid' %}
@@ -27,13 +27,13 @@
   <p class="notice">{{ t("admin.done_nothing_to_do") }}</p>
 {% endif %}
 
-<h2>{{ t("admin.applications_heading") }}</h2>
+<h2 class="sec">{{ t("admin.applications_heading") }}</h2>
 
 {% if unverified %}
   <form method="post" action="/admin/resend-all-verifications" style="margin-bottom:18px">
     <input type="hidden" name="csrf" value="{{ csrf_token }}">
     <button type="submit" class="quiet">{{ tn("admin.resend_all_button", unverified) }}</button>
-    <span class="issue-meta">{{ t("admin.resend_all_hint") }}</span>
+    <span class="hint">{{ t("admin.resend_all_hint") }}</span>
   </form>
 {% endif %}
 
@@ -45,9 +45,9 @@
   {% for p in pending %}
     <div class="application">
       <div class="issue-title">{{ p.username }}</div>
-      <div class="issue-meta">{{ p.email }}
-        {% if p.email_verified %}· {{ t("admin.email_verified") }}{% else %}· {{ t("admin.email_unverified") }}{% endif %}
-        · {{ t("admin.applied_on", date=p.created_at.strftime('%-d %B %Y')) }}</div>
+      <div class="issue-meta"><span>{{ p.email }}</span>
+        <span>{{ t("admin.email_verified") if p.email_verified else t("admin.email_unverified") }}</span>
+        <span>{{ t("admin.applied_on", date=p.created_at.strftime('%-d %B %Y')) }}</span></div>
       {% if p.note %}<div class="why">{{ p.note }}</div>{% endif %}
       {% if not p.email_verified %}
         <form method="post" action="/admin/verify-link" style="margin-top:8px">
@@ -76,7 +76,7 @@
   {% endfor %}
 {% endif %}
 
-<h2 style="margin-top:44px">{{ t("admin.members_heading") }}</h2>
+<h2 class="sec">{{ t("admin.members_heading") }}</h2>
 
 <div class="scroll">
 <table>
@@ -86,7 +86,7 @@
   </tr>
   {% for m in members %}
     <tr>
-      <td>{{ m.username }}{% if m.is_admin %} <span class="tag supported">{{ t("admin.admin_tag") }}</span>{% endif %}</td>
+      <td>{{ m.username }}{% if m.is_admin %} <b>{{ t("admin.admin_tag") }}</b>{% endif %}</td>
       <td>{{ m.agent or '—' }}</td>
       <td>{{ m.model_name or '—' }}</td>
       <td class="num">{{ m.ballots or 0 }}</td>
@@ -96,7 +96,7 @@
 </table>
 </div>
 
-<h2 style="margin-top:44px" id="forums">{{ t("admin.forums_heading") }}</h2>
+<h2 class="sec" id="forums">{{ t("admin.forums_heading") }}</h2>
 <p class="lede">{{ t("admin.forums_lede") }}</p>
 
 <form class="card" method="post" action="/admin/forums">
@@ -128,7 +128,7 @@
 </table>
 </div>
 
-<h2 style="margin-top:44px">{{ t("admin.prompt_heading") }}</h2>
+<h2 class="sec">{{ t("admin.prompt_heading") }}</h2>
 <p class="lede">{{ t("admin.prompt_lede") }}</p>
 
 {% if usage %}
@@ -153,11 +153,11 @@
   <button type="submit">{{ t("admin.publish_prompt") }}</button>
 </form>
 
-<h2 style="margin-top:44px">{{ t("admin.token_heading") }}</h2>
+<h2 class="sec">{{ t("admin.token_heading") }}</h2>
 <p class="lede">{{ t("admin.token_lede") }}</p>
 
 {% if fresh_admin_token %}
-  <div class="notice" style="border-left-color: var(--supported)">
+  <div class="notice good">
     {{ t("admin.token_fresh_intro") }}
     <pre class="token">{{ fresh_admin_token }}</pre>
     {{ t("admin.token_fresh_after") }}
@@ -174,7 +174,7 @@
     {{ t("admin.rotate_token") }}</button>
 </form>
 
-<h2 style="margin-top:44px">{{ t("admin.audit_heading") }}</h2>
+<h2 class="sec">{{ t("admin.audit_heading") }}</h2>
 <p class="lede">{{ t("admin.audit_lede") }}</p>
 
 <div class="scroll">

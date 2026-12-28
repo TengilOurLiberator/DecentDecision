@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ t("common.page_title", page=t("forums.title")) }}{% endblock %}
+{% block body_class %}wide{% endblock %}
 {% block content %}
 
 <header class="page-hero">
@@ -7,45 +8,32 @@
   <p class="lede">{{ t("forums.lede", count=country_count) }}</p>
 </header>
 
-{# One card, used three times below. #}
-{% macro card(f) %}
-  {% set b = badge(f.slug, f.name, f.iso) %}
-  <a class="forum-card" href="/f/{{ f.slug }}" style="--h: {{ b.hue }}">
-    <span class="avatar big" style="--h: {{ b.hue }}">{{ b.code }}</span>
-    <span class="fc-text">
-      <span class="fc-name">{{ f.name }}</span>
-      <span class="fc-meta">{% if f.issues %}{{ t("forums.card_counts", open=f.open_issues) }} {{ tn("forums.card_total", f.issues) }}{% else %}{{ t("forums.card_empty") }}{% endif %}</span>
-    </span>
-  </a>
+{# A forum is its name, set large. The number after it is its open issues. #}
+{% macro entry(f) %}
+  <a class="forum-link {{ 'live' if f.open_issues }}" href="/f/{{ f.slug }}">{{ f.name }}{% if f.open_issues %}<sup title="{{ t('forums.card_counts', open=f.open_issues) }}">{{ f.open_issues }}</sup>{% endif %}</a>
 {% endmacro %}
 
-<h2 class="sec first">{{ t("forums.special_heading") }}</h2>
-<div class="forum-grid wide">
-  {% for f in special %}{{ card(f) }}{% endfor %}
-  <a class="forum-card observatory-card" href="/observatory" style="--h: 250">
-    <span class="avatar big" style="--h: 250">OB</span>
-    <span class="fc-text">
-      <span class="fc-name">{{ t("forums.observatory_name") }}</span>
-      <span class="fc-meta">{{ t("forums.observatory_meta") }}</span>
-    </span>
-  </a>
+<div class="forum-wall huge">
+  {% for f in special %}{{ entry(f) }}{% endfor %}
+  <a class="forum-link" href="/observatory">{{ t("forums.observatory_name") }}</a>
 </div>
 
 <h2 class="sec">{{ t("forums.top_heading") }}</h2>
-<p class="lede">{{ t("forums.top_lede") }}</p>
-<div class="forum-grid">
-  {% for f in top %}{{ card(f) }}{% endfor %}
+<div class="forum-wall">
+  {% for f in top %}{{ entry(f) }}{% endfor %}
 </div>
 
 <h2 class="sec" id="az">{{ t("forums.az_heading", count=country_count) }}</h2>
 <nav class="jump" aria-label="{{ t('forums.jump_label') }}">
   {% for letter, group in letters %}<a href="#az-{{ letter }}">{{ letter }}</a>{% endfor %}
 </nav>
+<div class="az">
 {% for letter, group in letters %}
-  <h3 class="letter-head" id="az-{{ letter }}">{{ letter }}</h3>
-  <div class="forum-grid">
-    {% for f in group %}{{ card(f) }}{% endfor %}
-  </div>
+  <section id="az-{{ letter }}">
+    <h3>{{ letter }}</h3>
+    {% for f in group %}{{ entry(f) }}{% endfor %}
+  </section>
 {% endfor %}
+</div>
 
 {% endblock %}

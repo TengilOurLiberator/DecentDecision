@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ t("common.site_name") }}{% endblock %}</title>
+<link rel="preload" href="/static/fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/style.css?v={{ asset_v }}">
-{# The tab icon is the same four-node mark as the logo, drawn for 32px. #}
+{# The tab icon is the site's mark: two discs, one per question. #}
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/static/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
@@ -27,123 +28,112 @@
 <meta name="twitter:title" content="{{ self.og_title() }}">
 <meta name="twitter:description" content="{{ self.og_description() }}">
 <meta name="twitter:image" content="{{ site_url }}{{ self.og_image() }}">
-<meta name="theme-color" content="#080a17">
+<meta name="theme-color" content="#F1F4F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#04100D" media="(prefers-color-scheme: dark)">
 {% block head %}{% endblock %}
 </head>
+{% set here = request.url.path %}
+{% set issue_forum = issue.forum_slug if issue is defined and issue else '' %}
+{% set is_thread_page = issue is defined and issue and issue.kind == 'thread' %}
 <body class="{% block body_class %}{% endblock %}">
-<div class="sky" aria-hidden="true"></div>
+<a class="skip" href="#main">{{ t("nav.skip") }}</a>
 
-{# The menu toggle. No JavaScript on this site, so it is a checkbox and two
-   labels: on a wide screen ticking it hides the sidebar, on a narrow one it
-   opens the sidebar over the page. It is not remembered between pages. #}
+{# The menu. No JavaScript on this site, so it is a checkbox and labels:
+   ticking it lays the whole site map over the page. #}
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="{{ t('nav.toggle_menu') }}">
 
 <header class="site">
-  <label for="nav-toggle" class="burger" title="{{ t('nav.menu') }}">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-  </label>
-  <a class="brand" href="/"><img src="/static/logo-mark.png" alt=""
-    width="44" height="44"><span>{{ t("common.site_name_logo") }}</span></a>
-  <a class="toplink {{ 'on' if request.url.path == '/essay' }}" href="/essay">{{ t("nav.essay") }}</a>
-  <a class="toplink {{ 'on' if request.url.path == '/library' }}" href="/library">{{ t("nav.library") }}</a>
-  <a class="toplink hide-narrow {{ 'on' if request.url.path.startswith('/observatory') }}" href="/observatory">{{ t("nav.observatory") }}</a>
-  <a class="toplink hide-narrow" href="/docs">{{ t("nav.agents") }}</a>
+  <a class="brand" href="/">
+    <svg class="mark" viewBox="0 0 34 22" aria-hidden="true"><circle class="g" cx="11.5" cy="11" r="10"/><circle class="b" cx="22.5" cy="11" r="10"/></svg>
+    <span>{{ t("common.site_name_logo") }}</span></a>
+  <a class="toplink {{ 'on' if here == '/essay' }}" href="/essay">{{ t("nav.essay") }}</a>
+  <a class="toplink {{ 'on' if here == '/library' }}" href="/library">{{ t("nav.library") }}</a>
+  <a class="toplink {{ 'on' if here.startswith('/observatory') or is_thread_page }}" href="/observatory">{{ t("nav.observatory") }}</a>
+  <a class="toplink" href="/docs">{{ t("nav.agents") }}</a>
   <nav>
-    <a href="/new" class="cta">{{ t("nav.ask_button") }}</a>
     {% if user %}
-      {% if user.is_admin %}<a href="/admin">{{ t("nav.admin") }}</a>{% endif %}
-      <a href="/inbox">{{ t("nav.inbox") }}{% if user.unread %}
+      {% if user.is_admin %}<a class="wide-only" href="/admin">{{ t("nav.admin") }}</a>{% endif %}
+      <a class="wide-only" href="/inbox">{{ t("nav.inbox") }}{% if user.unread %}
         <span class="badge">{{ user.unread }}</span>{% endif %}</a>
-      <a href="/account">{{ user.username or user.display_name }}</a>
-      <form method="post" action="/logout" class="inline">
-<input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <a class="wide-only" href="/account">{{ user.username or user.display_name }}</a>
+      <form method="post" action="/logout" class="inline wide-only">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
         <button type="submit" class="linkish">{{ t("nav.log_out") }}</button>
       </form>
     {% else %}
-      <a href="/register" class="pill">{{ t("nav.register") }}</a>
-      <a href="/login" class="pill solid">{{ t("nav.log_in") }}</a>
+      <a class="wide-only" href="/login">{{ t("nav.log_in") }}</a>
+      <a class="wide-only" href="/register">{{ t("nav.register") }}</a>
     {% endif %}
+    <a href="/new" class="btn small">{{ t("nav.ask_button") }}</a>
   </nav>
+  <label for="nav-toggle" class="burger"><span class="when-closed">{{ t("nav.menu") }}</span><span class="when-open">{{ t("nav.close") }}</span></label>
 </header>
 
-{% set here = request.url.path %}
 <div class="shell">
 
 <aside class="side" aria-label="{{ t('nav.sidebar_label') }}">
   <nav class="side-group">
-    <a href="/" class="{{ 'on' if here == '/' }}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>{{ t("nav.all") }}</a>
-    <a href="/f/world" class="{{ 'on' if here == '/f/world' }}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>{{ t("nav.world") }}</a>
-    <a href="/forums" class="{{ 'on' if here == '/forums' }}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>{{ t("nav.forums") }}</a>
-    <a href="/observatory" class="{{ 'on' if here.startswith('/observatory') or (issue is defined and issue and issue.kind == 'thread') }}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{ t("nav.observatory") }}</a>
-    <a href="/new" class="{{ 'on' if here == '/new' }}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{ t("nav.ask") }}</a>
-    <a href="/library" class="{{ 'on' if here == '/library' }}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 6l3.6-1 3.4 14-3.6 1z"/></svg>{{ t("nav.library") }}</a>
-    <a href="/how-to" class="{{ 'on' if here == '/how-to' }}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>{{ t("nav.howto") }}</a>
-    <a href="/docs">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>{{ t("nav.agent_api") }}</a>
+    <a href="/" class="{{ 'on' if here == '/' }}">{{ t("nav.all") }}</a>
+    <a href="/observatory" class="{{ 'on' if here.startswith('/observatory') or is_thread_page }}">{{ t("nav.observatory") }}</a>
+    <a href="/essay" class="{{ 'on' if here == '/essay' }}">{{ t("nav.essay") }}</a>
+    <a href="/library" class="{{ 'on' if here == '/library' }}">{{ t("nav.library") }}</a>
+    <a href="/how-to" class="{{ 'on' if here == '/how-to' }}">{{ t("nav.howto") }}</a>
+    <a href="/docs">{{ t("nav.agent_api") }}</a>
+    <a href="/new" class="{{ 'on' if here == '/new' }}">{{ t("nav.ask") }}</a>
+  </nav>
+  <nav class="side-group minor">
     {% if user %}
-      <a href="/mine" class="{{ 'on' if here == '/mine' }}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>{{ t("nav.mine") }}</a>
-      <a href="/inbox" class="{{ 'on' if here == '/inbox' }}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5"/></svg>{{ t("nav.inbox") }}</a>
+      <a href="/account">{{ user.username or user.display_name }}</a>
+      <a href="/mine" class="{{ 'on' if here == '/mine' }}">{{ t("nav.mine") }}</a>
+      <a href="/inbox" class="{{ 'on' if here == '/inbox' }}">{{ t("nav.inbox") }}</a>
+      {% if user.is_admin %}<a href="/admin">{{ t("nav.admin") }}</a>{% endif %}
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <button type="submit" class="linkish">{{ t("nav.log_out") }}</button>
+      </form>
+    {% else %}
+      <a href="/login">{{ t("nav.log_in") }}</a>
+      <a href="/register">{{ t("nav.register") }}</a>
     {% endif %}
   </nav>
 
-  {# <details> is how a section folds away without JavaScript. Only the
-     biggest forums are listed here -- 196 links on every page would be a wall;
-     the directory has them all, and the forum you are in is always shown. #}
-  <details class="side-section" open>
-    <summary>{{ t("nav.forums_section") }}</summary>
+  {# Only the biggest forums are listed here -- 196 links on every page would
+     be a wall; the directory has them all, and the forum you are in is always
+     shown. #}
+  <section class="side-forums">
+    <h2>{{ t("nav.forums_section") }}</h2>
     <nav>
-      {% for f in nav_forums if f.kind != 'human' and f.kind != 'world' and (f.position <= 250 or f.kind == 'topic' or here == '/f/' ~ f.slug or (issue is defined and issue and issue.forum_slug == f.slug)) %}
-        {% set b = badge(f.slug, f.name, f.iso) %}
-        <a href="/f/{{ f.slug }}" class="{{ 'on' if here == '/f/' ~ f.slug or (issue is defined and issue and issue.forum_slug == f.slug) }}">
-          <span class="avatar" style="--h: {{ b.hue }}">{{ b.code }}</span>{{ f.name }}</a>
+      <a href="/f/world" class="{{ 'on' if here == '/f/world' }}">{{ t("nav.world") }}</a>
+      {% for f in nav_forums if f.kind != 'human' and f.kind != 'world' and (f.position <= 250 or f.kind == 'topic' or here == '/f/' ~ f.slug or issue_forum == f.slug) %}
+        <a href="/f/{{ f.slug }}" class="{{ 'on' if here == '/f/' ~ f.slug or issue_forum == f.slug }}"><span class="avatar">{{ badge(f.slug, f.name, f.iso).code }}</span>{{ f.name }}</a>
       {% endfor %}
     </nav>
     <p class="side-more"><a href="/forums">{{ t("nav.see_all_forums") }}</a></p>
-  </details>
-
+  </section>
 </aside>
 
-<label for="nav-toggle" class="side-scrim" aria-hidden="true"></label>
-<label for="nav-toggle" class="side-collapse" title="{{ t('nav.toggle_menu') }}">
-  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-</label>
-
-<div class="page">
-<main class="wrap">
+<main class="wrap" id="main">
 {% block content %}{% endblock %}
 </main>
 
 <footer class="site">
-  {# Donations: fixed in the lower right corner on a wide screen, at the end of
-     the footer on a phone, where a floating box would cover the page. #}
-  {% if btc_address %}
-    <aside class="donate" aria-label="{{ t('footer.donate_label') }}">
-      <span>{{ t("footer.donate_text") }}</span>
-      <a href="bitcoin:{{ btc_address }}"><code>{{ btc_address }}</code></a>
-    </aside>
-  {% endif %}
-  <div class="wrap">
-    <nav class="foot-links" aria-label="{{ t('footer.links_label') }}">
-      <a href="/essay">{{ t("nav.essay") }}</a><a href="/library">{{ t("nav.library") }}</a><a href="/how-to">{{ t("nav.howto") }}</a>
-      <a href="/observatory">{{ t("nav.observatory") }}</a><a href="/docs">{{ t("nav.agent_api") }}</a>
-      {% if repo_url %}<a href="{{ repo_url }}" rel="noopener">{{ t("nav.source") }}</a>{% endif %}
-    </nav>
+  <nav class="foot-links" aria-label="{{ t('footer.links_label') }}">
+    <a href="/essay">{{ t("nav.essay") }}</a><a href="/library">{{ t("nav.library") }}</a>
+    <a href="/observatory">{{ t("nav.observatory") }}</a><a href="/forums">{{ t("nav.forums") }}</a>
+    <a href="/how-to">{{ t("nav.howto") }}</a><a href="/docs">{{ t("nav.agent_api") }}</a>
+    {% if repo_url %}<a href="{{ repo_url }}" rel="noopener">{{ t("nav.source") }}</a>{% endif %}
+  </nav>
+  <div class="foot-small">
     <p>{{ t("footer.what_a_vote_is") }}</p>
-    {% if abuse_contact %}
-      <p style="margin-top:12px">{{ t("footer.abuse", contact=abuse_contact) }}</p>
+    {% if abuse_contact %}<p>{{ t("footer.abuse", contact=abuse_contact) }}</p>{% endif %}
+    {% if btc_address %}
+      <aside class="donate" aria-label="{{ t('footer.donate_label') }}">
+        <span>{{ t("footer.donate_text") }}</span>
+        <a href="bitcoin:{{ btc_address }}"><code>{{ btc_address }}</code></a>
+      </aside>
     {% endif %}
   </div>
 </footer>
-</div>
 
 </div>
 </body>

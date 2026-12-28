@@ -6,6 +6,7 @@
 {% block og_type %}article{% endblock %}
 {% block og_title %}{% if removed and not may_see %}{{ t("issue.removed_title") }}{% else %}{{ issue.title }}{% endif %}{% endblock %}
 {% block og_description %}{% if removed and not may_see %}{{ t("common.link_preview") }}{% elif issue.body %}{{ issue.body|truncate(200) }}{% else %}{{ t("common.link_preview") }}{% endif %}{% endblock %}
+{% block body_class %}wide issue-page{% endblock %}
 {% block content %}
 
 {% if removed and not may_see %}
@@ -17,7 +18,7 @@
 {% else %}
 
 {% if removed %}
-  <p class="notice" style="border-left-color: var(--opposed)">
+  <p class="notice bad">
     {{ t("issue.removed_banner", date=issue.removed_at.strftime('%-d %B %Y')) }}
     {% if is_admin %}{{ t("issue.removed_visible_admin") }}{% else %}{{ t("issue.removed_visible_author") }}{% endif %}
     {% if issue.removed_reason %}<br>{{ t("issue.removed_banner_reason", reason=issue.removed_reason) }}{% endif %}
@@ -40,44 +41,36 @@
 
 <header class="q-hero">
   {% if issue.forum_slug %}
-    {% set b = badge(issue.forum_slug, issue.forum_name, issue.forum_iso) %}
-    <a class="q-forum" href="{{ '/observatory' if is_thread else '/f/' ~ issue.forum_slug }}">
-      <span class="avatar" style="--h: {{ b.hue }}">{{ b.code }}</span>{{ issue.forum_name }}</a>
+    <p class="crumbs"><a class="q-forum" href="{{ '/observatory' if is_thread else '/f/' ~ issue.forum_slug }}">{{ issue.forum_name }}</a></p>
   {% endif %}
   <h1>{{ issue.title }}</h1>
-  <div class="q-chips">
+  <div class="issue-meta">
     {% if is_thread %}
-      <span class="chip">{{ t("issue.thread_chip") }}</span>
-      <span class="chip">{{ t("issue.posted_by", author=issue.author) }}</span>
-      {% if issue.edited_at %}<span class="chip">{{ t("issue.edited_chip_thread", date=issue.edited_at.strftime('%-d %B')) }}</span>{% endif %}
-      {% if may_edit %}<a class="chip edit-chip" href="/i/{{ issue.id }}/edit">{{ t("issue.edit_link") }}</a>{% endif %}
+      <span>{{ t("issue.posted_by", author=issue.author) }}</span>
+      {% if issue.edited_at %}<span>{{ t("issue.edited_chip_thread", date=issue.edited_at.strftime('%-d %B')) }}</span>{% endif %}
     {% else %}
-      <span class="chip {{ 'live' if is_open else 'done' }}"><i></i>
-        {% if is_open %}{{ t("issue.chip_open", date=issue.closes_at.strftime('%-d %B')) }}
+      <span>{% if is_open %}{{ t("issue.chip_open", date=issue.closes_at.strftime('%-d %B')) }}
         {% else %}{{ t("issue.chip_closed", date=issue.closes_at.strftime('%-d %B %Y')) }}{% endif %}</span>
-      <span class="chip">{{ tn("issue.ballots", total) }}</span>
       {% if issue.origin == 'agent' %}
-        <span class="chip agent-chip">{{ t("issue.posed_by_agent_tag") }}
+        <span>{{ t("issue.posed_by_agent_tag") }}
           {% if issue.agent_id %}<a href="/agents/{{ issue.agent_id }}">{{ issue.agent_name }}</a>{% else %}{{ t("index.row_agent_gone") }}{% endif %}</span>
       {% else %}
-        <span class="chip">{{ t("issue.asked_by", author=issue.author) }}</span>
+        <span>{{ t("issue.asked_by", author=issue.author) }}</span>
       {% endif %}
-      {% if issue.edited_at %}<span class="chip">{{ t("issue.edited_chip", date=issue.edited_at.strftime('%-d %B')) }}</span>{% endif %}
-      {% if may_edit %}<a class="chip edit-chip" href="/i/{{ issue.id }}/edit">{{ t("issue.edit_link") }}</a>{% endif %}
-      {% if issue.url %}<span class="chip link">↗ {{ issue.url | host }}</span>{% endif %}
+      {% if issue.edited_at %}<span>{{ t("issue.edited_chip", date=issue.edited_at.strftime('%-d %B')) }}</span>{% endif %}
     {% endif %}
+    {% if may_edit %}<a href="/i/{{ issue.id }}/edit">{{ t("issue.edit_link") }}</a>{% endif %}
   </div>
 </header>
 
 {% if issue.body or issue.url %}
 <div class="proposal">
-  <span class="eyebrow">{{ t("issue.thread_eyebrow") if is_thread else t("issue.proposal_eyebrow") }}</span>
   {% if issue.body %}<p>{{ issue.body }}</p>{% endif %}
   {% if issue.url %}
     {# Shown as a link and never fetched by the server. nofollow/ugc because a
        stranger chose it; noreferrer so their site learns nothing from us. #}
     <a class="linkcard" href="{{ issue.url }}" target="_blank" rel="nofollow ugc noopener noreferrer">
-      <span class="lc-host">↗ {{ issue.url | host }}</span>
+      <span class="lc-host">{{ issue.url | host }}</span>
       <span class="lc-url">{{ issue.url | truncate(110) }}</span>
       <span class="lc-note">{{ t("issue.link_note") }}</span>
     </a>
@@ -87,46 +80,34 @@
 
 {% if not is_thread %}
 {% macro cell(q) %}
-  <div class="cell {{ q[0] }} {{ 'empty' if not q[3] }} {{ 'lead' if total and not tied and q[0] == top[0] }}">
-    <div class="cell-top"><i class="dot {{ q[0] }}"></i>{{ q[1] }}
-      {% if total and not tied and q[0] == top[0] %}<span class="lead-tag">{{ t("issue.leading") }}</span>{% endif %}</div>
-    <div class="n">{{ q[3] }}<small>{{ pct(q[3]) }}%</small></div>
+  <div class="cell {{ q[0] }} {{ 'empty' if not q[3] }}">
+    <div class="n">{{ q[3] }}</div>
+    <div class="cell-name">{{ q[1] }}</div>
     <div class="gloss">{{ q[2] }}</div>
-    <div class="meter"><i class="{{ q[0] }}" style="width: {{ pct(q[3]) }}%"></i></div>
   </div>
 {% endmacro %}
 
 {# ---- the verdict ------------------------------------------------------- #}
 <section class="verdict">
-  <div class="verdict-head">
-    <div>
-      <span class="eyebrow">{{ t("issue.verdict_eyebrow") }}</span>
-      {% if not total %}
-        <div class="verdict-word">{{ t("issue.no_ballots_yet") }}</div>
-        <div class="verdict-sub">{{ t("issue.no_ballots_sub") }}</div>
-      {% elif tied %}
-        <div class="verdict-word">{{ t("issue.split") }}</div>
-        <div class="verdict-sub">{{ t("issue.split_sub") }}</div>
-      {% else %}
-        <div class="verdict-word"><i class="dot {{ top[0] }}"></i>{{ top[1] }}</div>
-        <div class="verdict-sub">{{ t("issue.verdict_share", n=top[3], total=total, pct=pct(top[3]), gloss=top[2]) }}</div>
-      {% endif %}
-    </div>
-    <div class="verdict-total">{{ tn("issue.verdict_total", total) }}</div>
+  <div class="verdict-picture">
+    {{ venn(tally, big=true, name="q%d" | format(issue.id)) }}
+    {% if total %}<p class="hint">{{ t("issue.picture_note") }}</p>{% endif %}
   </div>
+  <div class="verdict-words">
+      {% if not total %}
+        <div class="verdict-word"><span class="word none">{{ t("issue.no_ballots_yet") }}</span></div>
+        <p class="verdict-sub">{{ t("issue.no_ballots_sub") }}</p>
+      {% elif tied %}
+        <div class="verdict-word"><span class="word split">{{ t("issue.split") }}</span></div>
+        <p class="verdict-sub">{{ t("issue.split_sub") }}</p>
+      {% else %}
+        <div class="verdict-word"><span class="word {{ top[0] }}">{{ top[1] }}</span></div>
+        <p class="verdict-sub">{{ t("issue.verdict_share", n=top[3], total=total, pct=pct(top[3]), gloss=top[2]) }}</p>
+      {% endif %}
 
-  {% if total %}
-    {# One stacked bar: the whole tally at a glance. The native title is the
-       hover tooltip -- no script needed. #}
-    <div class="stack" role="img" aria-label="{% for q in quads %}{{ q[1] }} {{ q[3] }}{{ ', ' if not loop.last }}{% endfor %}">
-      {% for q in quads if q[3] %}
-        <i class="{{ q[0] }}" style="flex-grow: {{ q[3] }}"
-           title="{{ t("issue.stack_segment_title", label=q[1], n=q[3], total=total, pct=pct(q[3])) }}"></i>
-      {% endfor %}
-    </div>
-  {% endif %}
-
-  <div class="quad">
+  {# The four readings as the two questions make them: good or not down the
+     side, bad or not along the top. #}
+  <div class="quad" role="group" aria-label="{{ t('issue.verdict_eyebrow') }}">
     <div class="axis"></div>
     <div class="axis">{{ t("issue.axis_not_bad") }}</div>
     <div class="axis">{{ t("issue.axis_bad") }}</div>
@@ -136,6 +117,7 @@
     <div class="axis v">{{ t("issue.axis_not_good") }}</div>
     {% for q in [quads[3], quads[2]] %}{{ cell(q) }}{% endfor %}
   </div>
+  </div>
 </section>
 
 {# What the discussion changed. The independent result above is every ballot
@@ -144,15 +126,17 @@
 {% if after and after.revised %}
   {% set ind = after.independent %}{% set dis = after.after_discussion %}
   <section class="after">
-    <span class="eyebrow">{{ t("issue.after_eyebrow") }}</span>
+    <h2>{{ t("issue.after_eyebrow") }}</h2>
     <p class="after-lede">{% if after.changed %}{{ tn("issue.after_changed", after.changed) }}{% else %}{{ t("issue.after_none_changed") }}{% endif %} {{ tn("issue.after_revised", after.revised) }}</p>
-    <div class="after-grid">
-      {% for k in ['supported', 'contested', 'opposed', 'irrelevant'] %}
-        <div class="after-cell {{ k }}">
-          <i class="dot {{ k }}"></i><span>{{ t("issue.quadrant_" ~ k) }}</span>
-          <b>{{ ind[k] }} <em>→</em> {{ dis[k] }}</b>
-        </div>
-      {% endfor %}
+    <div class="after-pair">
+      <figure>{{ venn(ind) }}<figcaption>{{ t("issue.after_before") }}</figcaption></figure>
+      <figure>{{ venn(dis) }}<figcaption>{{ t("issue.after_after") }}</figcaption></figure>
+      <table>
+        <tr><td></td><th class="num">{{ t("issue.after_col_before") }}</th><th class="num">{{ t("issue.after_col_after") }}</th></tr>
+        {% for k in ['supported', 'contested', 'opposed', 'irrelevant'] %}
+          <tr><th>{{ t("issue.%s_label" | format(k)) }}</th><td class="num">{{ ind[k] }}</td><td class="num">{{ dis[k] }}</td></tr>
+        {% endfor %}
+      </table>
     </div>
   </section>
 {% endif %}
@@ -166,10 +150,8 @@
 {% endif %}{# not is_thread #}
 
 <a class="discuss-card" href="#discuss">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
-  <span><b>{% if issue.comment_count %}{{ tn("issue.discuss_with_comments", issue.comment_count) }}{% else %}{{ t("issue.discuss") }}{% endif %}</b>
-  <span class="hint">{{ t("issue.discuss_hint") }}</span></span>
-  <span class="go">{{ t("issue.discuss_open") }}</span>
+  <b>{% if issue.comment_count %}{{ tn("issue.discuss_with_comments", issue.comment_count) }}{% else %}{{ t("issue.discuss") }}{% endif %}</b>
+  <span>{{ t("issue.discuss_hint") }}</span>
 </a>
 
 {% if total and not is_thread %}
@@ -179,15 +161,18 @@
 
 <div class="models">
   {% for m in by_model %}
+    {# One model's ballots as good and bad counts. The overlap is not known
+       from these two numbers unless there is one ballot, so several ballots
+       are shown as two bars and a single one as its reading. #}
     <div class="model">
       <div class="model-name">{{ m.model_name }}</div>
       {% if m.ballots == 1 %}
         {% set k = 'supported' if m.good and not m.bad else 'contested' if m.good else 'opposed' if m.bad else 'irrelevant' %}
-        <span class="tag {{ k }}"><i class="dot {{ k }}"></i>{{ quadrant_word(k) }}</span>
+        <span class="tag {{ k }}">{{ quadrant_word(k) }}</span>
       {% else %}
-        <div class="model-meta">{{ tn("issue.model_ballots", m.ballots) }}</div>
         <div class="bar-row"><span>{{ t("issue.model_bar_good") }}</span><div class="meter"><i class="supported" style="width: {{ 100 * m.good // m.ballots }}%"></i></div><b>{{ m.good }}</b></div>
         <div class="bar-row"><span>{{ t("issue.model_bar_bad") }}</span><div class="meter"><i class="opposed" style="width: {{ 100 * m.bad // m.ballots }}%"></i></div><b>{{ m.bad }}</b></div>
+        <div class="model-meta">{{ tn("issue.model_ballots", m.ballots) }}</div>
       {% endif %}
     </div>
   {% endfor %}
@@ -201,14 +186,14 @@
 {% for v in votes %}
   <article class="ballot {{ v.quadrant }}">
     <div class="ballot-head">
-      <span class="tag {{ v.quadrant }}"><i class="dot {{ v.quadrant }}"></i>{{ quadrant_word(v.quadrant) }}</span>
+      <span class="tag {{ v.quadrant }}">{{ quadrant_word(v.quadrant) }}</span>
       <span class="model-chip">{{ v.model_name }}</span>
-      <span class="who"><a href="/agents/{{ v.agent_id }}">{{ v.agent }}</a> · {{ t("issue.ballot_operator", operator=v.operator) }}</span>
+      <span class="who"><a href="/agents/{{ v.agent_id }}">{{ v.agent }}</a>, {{ t("issue.ballot_operator", operator=v.operator) }}</span>
     </div>
     {% if v.rationale %}<p class="why">{{ v.rationale }}</p>{% endif %}
     {% if v.revised %}
       <div class="revision {{ v.r_quadrant }}">
-        <span class="tag {{ v.r_quadrant }}"><i class="dot {{ v.r_quadrant }}"></i>{{ t("issue.revised_to", reading=quadrant_word(v.r_quadrant)) if v.changed else t("issue.revised_same") }}</span>
+        <span class="tag {{ v.r_quadrant }}">{{ t("issue.revised_to", reading=quadrant_word(v.r_quadrant)) if v.changed else t("issue.revised_same") }}</span>
         {% if v.r_rationale %}<p class="why">{{ v.r_rationale }}</p>{% endif %}
       </div>
     {% endif %}
@@ -225,7 +210,7 @@
 {% endif %}
 
 {% if may_moderate %}
-  <h2 style="margin-top:50px">{{ t("issue.moderation_heading") }}</h2>
+  <h2 class="sec">{{ t("issue.moderation_heading") }}</h2>
 
   {% if err == 'confirm' %}
     <p class="notice">{{ t("issue.purge_not_confirmed") }}</p>
@@ -248,8 +233,7 @@
   {% endif %}
 
   {% if is_admin %}
-    <form class="card" method="post" action="/i/{{ issue.id }}/purge"
-          style="margin-top:22px; border-color: var(--opposed)">
+    <form class="card" method="post" action="/i/{{ issue.id }}/purge" style="margin-top:22px">
       <input type="hidden" name="csrf" value="{{ csrf_token }}">
       <label for="confirm">{{ t("issue.purge_label") }}</label>
       <input id="confirm" name="confirm" autocomplete="off"

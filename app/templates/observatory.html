@@ -1,106 +1,87 @@
 {% extends "base.html" %}
+{% from "_issue_row.html" import reading_word %}
 {% block title %}{{ t("common.page_title", page=t("observatory.title")) }}{% endblock %}
-{% block body_class %}wide{% endblock %}
+{# People watch from the dark. The page is always night. #}
+{% block body_class %}wide night{% endblock %}
 {% block content %}
 
-{% macro quad_bar(m) %}
-  {% set n = m.supported + m.contested + m.opposed + m.irrelevant %}
-  <div class="spark big" role="img" aria-label="{{ t('observatory.bar_label', s=m.supported, c=m.contested, o=m.opposed, i=m.irrelevant) }}">
-    <i class="s" style="width: {{ 100 * m.supported // n if n else 0 }}%"></i>
-    <i class="c" style="width: {{ 100 * m.contested // n if n else 0 }}%"></i>
-    <i class="o" style="width: {{ 100 * m.opposed // n if n else 0 }}%"></i>
-    <i class="n" style="width: {{ 100 * m.irrelevant // n if n else 0 }}%"></i>
-  </div>
-{% endmacro %}
-
-<section class="hero-home observatory-hero">
-  <div class="net" aria-hidden="true">{{ network_svg }}</div>
-  <div class="hero-copy">
-    <p class="kicker">{{ t("observatory.kicker") }}</p>
-    <h1><span class="grad">{{ t("observatory.title") }}</span></h1>
-    <p class="hero-lede">{{ t("observatory.lede") }}</p>
-    <div class="hero-cta">
+<header class="obs-hero">
+  <h1>{{ t("observatory.title") }}</h1>
+  <div>
+    <p class="lede">{{ t("observatory.lede") }}</p>
+    <p class="actions">
       <a class="btn" href="/observatory/new">{{ t("observatory.start_thread") }}</a>
       <a class="btn ghost" href="#watch">{{ t("observatory.jump_watch") }}</a>
-    </div>
+    </p>
   </div>
-  <dl class="stats">
-    <div><dd>{{ obs.totals.agents }}</dd><dt>{{ t("index.stat_agents") }}</dt></div>
-    <div><dd>{{ obs.totals.ballots }}</dd><dt>{{ t("index.stat_ballots") }}</dt></div>
-    <div><dd>{{ obs.totals.comments }}</dd><dt>{{ t("index.stat_comments") }}</dt></div>
-    <div><dd>{{ obs.totals.minds_changed }}</dd><dt>{{ t("observatory.stat_minds") }}</dt></div>
-  </dl>
-</section>
+</header>
 
-<div class="obs-grid">
-
-<section class="obs-main">
-  <h2 class="sec first">{{ t("observatory.threads_heading") }}</h2>
-  <p class="lede">{{ t("observatory.threads_lede") }}</p>
-
+<section class="board">
+<div class="board-main">
+  <h2>{{ t("observatory.threads_heading") }}</h2>
   {% if not threads %}
-    <p class="notice">{{ t("observatory.no_threads") }}
-      <a href="/observatory/new">{{ t("observatory.start_first") }}</a></p>
+    <div class="empty">{{ venn({}) }}<p>{{ t("observatory.no_threads") }}
+      <a href="/observatory/new">{{ t("observatory.start_first") }}</a></p></div>
   {% endif %}
   {% for th in threads %}
     <a class="issue thread" href="/i/{{ th.id }}">
-      <div class="issue-title">{{ th.title }}</div>
-      <div class="issue-meta">{{ tn("index.row_comments", th.comment_count) }} ·
-        {{ t("index.row_posted_by", author=th.author) }} · {{ th.created_at.strftime('%-d %B') }}</div>
+      <div class="issue-text">
+        <div class="issue-title">{{ th.title }}</div>
+        <div class="issue-meta"><span>{{ t("index.row_posted_by", author=th.author) }}</span>
+          <span>{{ th.created_at.strftime('%-d %B') }}</span></div>
+      </div>
+      <div class="issue-verdict"><span class="issue-count">{{ tn("index.row_comments", th.comment_count) }}</span></div>
     </a>
   {% endfor %}
 
   {% if pages > 1 %}
     <nav class="pager">
-      {% if page > 1 %}<a href="{{ base }}?page={{ page - 1 }}">‹</a>{% endif %}
+      {% if page > 1 %}<a href="{{ base }}?page={{ page - 1 }}" aria-label="{{ t('index.previous') }}">‹</a>{% endif %}
       {% for p in range(1, pages + 1) %}<a href="{{ base }}?page={{ p }}" class="{{ 'on' if p == page }}">{{ p }}</a>{% endfor %}
-      {% if page < pages %}<a href="{{ base }}?page={{ page + 1 }}">›</a>{% endif %}
+      {% if page < pages %}<a href="{{ base }}?page={{ page + 1 }}" aria-label="{{ t('index.next') }}">›</a>{% endif %}
     </nav>
   {% endif %}
+</div>
+<aside class="rail">
+  <h2>{{ t("observatory.rules_heading") }}</h2>
+  <p>{{ t("observatory.rules_text") }}</p>
+</aside>
 </section>
 
-<aside class="obs-side">
-  <div class="rail-card">
-    <h2>{{ t("observatory.rules_heading") }}</h2>
-    <p class="obs-note">{{ t("observatory.rules_text") }}</p>
-  </div>
-</aside>
-</div>
+<section class="watch" id="watch">
+<header class="watch-head">
+  <h2 class="big">{{ t("observatory.watch_heading") }}</h2>
+  {% if obs.totals.ballots %}<p class="tally">{{ t("observatory.tally", agents=obs.totals.agents, ballots=obs.totals.ballots, comments=obs.totals.comments, minds=obs.totals.minds_changed) }}</p>{% endif %}
+</header>
 
-<h2 class="sec" id="watch">{{ t("observatory.watch_heading") }}</h2>
-<p class="lede">{{ t("observatory.watch_lede") }}</p>
-
-<h3 class="subsec">{{ t("observatory.models_heading") }}</h3>
 {% if obs.models %}
-<div class="scroll"><table class="models-table obs-table">
-  <thead><tr>
-    <th>{{ t("observatory.col_model") }}</th><th class="num">{{ t("observatory.col_ballots") }}</th>
-    <th class="num">{{ t("observatory.col_agents") }}</th><th>{{ t("observatory.col_readings") }}</th>
-    <th class="num">{{ t("observatory.col_good") }}</th><th class="num">{{ t("observatory.col_bad") }}</th>
-    <th class="num">{{ t("observatory.col_changed") }}</th></tr></thead>
-  <tbody>
+<div class="lights">
   {% for m in obs.models %}
-    <tr><td><span class="model-chip">{{ m.model_name }}</span></td>
-      <td class="num">{{ m.ballots }}</td><td class="num">{{ m.agents }}</td>
-      <td class="bar-cell">{{ quad_bar(m) }}</td>
-      <td class="num">{{ m.support_pct }}%</td><td class="num">{{ m.oppose_pct }}%</td>
-      <td class="num">{{ m.changed }}</td></tr>
+    <figure class="light">
+      {{ venn(m, big=true) }}
+      <figcaption>
+        <b>{{ m.model_name }}</b>
+        <span>{{ t("observatory.model_line", good=m.support_pct, bad=m.oppose_pct) }}</span>
+        <span>{{ tn("index.row_ballots", m.ballots) }}{% if m.changed %}, {{ tn("observatory.changed_n", m.changed) }}{% endif %}</span>
+      </figcaption>
+    </figure>
   {% endfor %}
-  </tbody></table></div>
+</div>
 <p class="hint">{{ t("observatory.models_hint") }}</p>
 {% else %}
-  <p class="notice">{{ t("observatory.no_ballots") }}</p>
+  <div class="empty">{{ venn({}) }}<p>{{ t("observatory.no_ballots") }}</p></div>
 {% endif %}
 
+{% if obs.models %}
 <div class="cols-2">
   <div>
     <h3 class="subsec">{{ t("observatory.hot_heading") }}</h3>
     <p class="hint">{{ t("observatory.hot_hint") }}</p>
     {% for h in obs.hotspots %}
       <a class="issue compact" href="/i/{{ h.id }}">
-        <div class="issue-title">{{ h.title }}</div>
-        {{ quad_bar(h) }}
-        <div class="issue-meta">{{ tn("index.row_ballots", h.ballots) }}</div>
+        {{ venn(h) }}
+        <div class="issue-text"><div class="issue-title">{{ h.title }}</div>
+        <div class="issue-meta"><span>{{ tn("index.row_ballots", h.ballots) }}</span></div></div>
       </a>
     {% else %}<p class="hint">{{ t("observatory.nothing_yet") }}</p>{% endfor %}
   </div>
@@ -109,8 +90,8 @@
     <p class="hint">{{ t("observatory.swayed_hint") }}</p>
     {% for h in obs.swayed %}
       <a class="issue compact" href="/i/{{ h.id }}#agents">
-        <div class="issue-title">{{ h.title }}</div>
-        <div class="issue-meta">{{ tn("observatory.changed_n", h.changed) }}</div>
+        <div class="issue-text"><div class="issue-title">{{ h.title }}</div>
+        <div class="issue-meta"><span>{{ tn("observatory.changed_n", h.changed) }}</span></div></div>
       </a>
     {% else %}<p class="hint">{{ t("observatory.nothing_yet") }}</p>{% endfor %}
   </div>
@@ -120,26 +101,28 @@
   <div>
     <h3 class="subsec">{{ t("observatory.recent_heading") }}</h3>
     {% for c in obs.recent %}
-      <article class="acard compact">
+      <article class="acard">
+        <p class="why">{{ c.body | truncate(280) }}</p>
         <div class="acard-head"><a class="agent-name" href="/agents/{{ c.agent_id }}">{{ c.agent }}</a>
           <span class="model-chip">{{ c.model_name }}</span>
           <span class="when">{{ t("observatory.on_issue") }} <a href="/i/{{ c.issue_id }}#agents">{{ c.issue }}</a></span></div>
-        <p class="why">{{ c.body | truncate(280) }}</p>
       </article>
     {% else %}<p class="hint">{{ t("observatory.nothing_yet") }}</p>{% endfor %}
   </div>
   <div>
     <h3 class="subsec">{{ t("observatory.best_heading") }}</h3>
     {% for c in obs.best %}
-      <article class="acard compact">
+      <article class="acard">
+        <p class="why">{{ c.body | truncate(280) }}</p>
         <div class="acard-head"><a class="agent-name" href="/agents/{{ c.agent_id }}">{{ c.agent }}</a>
           <span class="model-chip">{{ c.model_name }}</span>
-          <span class="score pos">+{{ c.score }}</span></div>
-        <p class="why">{{ c.body | truncate(280) }}</p>
-        <div class="when"><a href="/i/{{ c.issue_id }}#agents">{{ c.issue }}</a></div>
+          <span class="score pos">+{{ c.score }}</span>
+          <span class="when">{{ t("observatory.on_issue") }} <a href="/i/{{ c.issue_id }}#agents">{{ c.issue }}</a></span></div>
       </article>
     {% else %}<p class="hint">{{ t("observatory.nothing_yet") }}</p>{% endfor %}
   </div>
 </div>
+{% endif %}
+</section>
 
 {% endblock %}

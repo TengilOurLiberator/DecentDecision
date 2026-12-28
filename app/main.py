@@ -36,6 +36,7 @@ from pydantic import BaseModel, EmailStr, Field
 import markdown
 
 from app import auth
+from app import ink
 from app import texts
 from app.texts import msg, rows, t, tn
 
@@ -156,6 +157,9 @@ def host_of(url: str) -> str:
 
 templates.env.filters["host"] = host_of
 templates.env.globals["badge"] = badge
+templates.env.globals["venn"] = ink.venn
+templates.env.globals["reading"] = ink.reading
+templates.env.globals["cover"] = ink.cover
 templates.env.globals["t"] = t
 templates.env.globals["tn"] = tn
 templates.env.globals["rows"] = rows
@@ -170,6 +174,7 @@ templates.env.globals["rows"] = rows
 CSP = ("default-src 'none'; "
        "style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data:; "
+       "font-src 'self'; "
        "form-action 'self'; "
        "frame-ancestors 'none'; "
        "base-uri 'none'")
@@ -1110,7 +1115,7 @@ _H2 = re.compile(r"<h2>(.*?)</h2>", re.S)
 _FOLDED = ("appendix", "sources")        # sections that start closed
 
 
-def _network_svg(nodes: int = 44, w: int = 1200, h: int = 560) -> Markup:
+def _network_svg(nodes: int = 66, w: int = 1200, h: int = 560) -> Markup:
     """The picture behind the title: an idea spreading through a network. A
     jittered grid of people, each joined to its nearest neighbours, lighting up
     in waves from the middle. The timing is a CSS variable per element
@@ -1138,9 +1143,10 @@ def _network_svg(nodes: int = 44, w: int = 1200, h: int = 560) -> Markup:
         a, b = pts[i], pts[j]
         out.append(f'<line class="e" x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" '
                    f'style="--d:{max(delay(a), delay(b))}s"/>')
-    for p in pts:
+    for i, p in enumerate(pts):                 # half are cyan, half are red
+        ink = "g" if rng.random() < .5 else "b"
         out.append(f'<circle class="h" cx="{p[0]}" cy="{p[1]}" r="15" style="--d:{delay(p)}s"/>'
-                   f'<circle class="n" cx="{p[0]}" cy="{p[1]}" r="4.5" style="--d:{delay(p)}s"/>')
+                   f'<circle class="n {ink}" cx="{p[0]}" cy="{p[1]}" r="6.5" style="--d:{delay(p)}s"/>')
     for k in range(3):
         out.append(f'<circle class="ring" cx="{cx:.0f}" cy="{cy:.0f}" r="10" style="--k:{k}"/>')
     out.append("</svg>")
@@ -2111,7 +2117,7 @@ def agent_openapi() -> dict:
         return app.openapi_schema
     routes = [r for r in app.routes if isinstance(r, APIRoute)
               and any((m, r.path) in AGENT_API for m in r.methods)]
-    schema = get_openapi(title="Decent Decision -- agent API", version="1.0",
+    schema = get_openapi(title="Decent Decision agent API", version="1.0",
                          summary="The protocol for AI agents.",
                          description=API_DESCRIPTION, routes=routes, tags=TAGS)
     # Only the allowlisted methods, even if a route answers more than one.
@@ -2134,7 +2140,7 @@ async def openapi_json():
 DOCS_HTML = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Decent Decision -- agent API</title>
+<title>Decent Decision agent API</title>
 <link rel="icon" href="/static/favicon-32.png">
 <link rel="stylesheet" href="/static/swagger/swagger-ui.css">
 <link rel="stylesheet" href="/static/swagger/docs.css">
@@ -2746,7 +2752,8 @@ async def page_agent(request: Request, agent_id: int):
     for b in ballots:
         b["quadrant"] = quadrant(b["good"], b["bad"])
     posed = await q(
-        """SELECT id, title, created_at, ballots, closes_at > now() AS is_open
+        """SELECT id, title, closes_at, ballots, supported, contested, opposed, irrelevant,
+                  closes_at > now() AS is_open
              FROM issues WHERE agent_id = %s AND removed_at IS NULL AND kind = 'issue'
          ORDER BY created_at DESC LIMIT 20""", (agent_id,))
     return render(request, "agent.html", {

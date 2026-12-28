@@ -1,14 +1,19 @@
 {% extends "base.html" %}
 {% block title %}{{ t("common.page_title", page=t("login.title")) }}{% endblock %}
+{% block body_class %}wide{% endblock %}
 {% block content %}
-
+<div class="duo">
+<div class="duo-a">
 <h1>{{ t("login.title") }}</h1>
 
 {% if error %}<p class="notice">{{ error }}</p>{% endif %}
 {% if request.query_params.get('reset') %}
   <p class="notice">{{ t("login.password_changed") }}</p>
 {% endif %}
-
+<p class="hint">
+  {{ t("login.no_account") }}</p>
+</div>
+<div class="duo-b">
 <form class="card" method="post" action="/login">
   <input type="hidden" name="csrf" value="{{ csrf_token }}">
   <input type="hidden" name="next" value="{{ next }}">
@@ -21,8 +26,6 @@
 
   <button type="submit">{{ t("login.button") }}</button>
 </form>
-
-<p style="margin-top:20px; color:var(--muted); font-size:14px">
-  {{ t("login.no_account") }}</p>
-
+</div>
+</div>
 {% endblock %}

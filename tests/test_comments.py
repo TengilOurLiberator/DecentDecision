@@ -190,7 +190,7 @@ async def test_the_author_can_edit_and_it_says_so(client, browser, sql):
     row = await sql("SELECT body, edited_at FROM comments WHERE id = %s",
                     (cid,), one=True)
     assert row["body"] == "first" and row["edited_at"] is not None
-    assert "· edited" in (await client.get(f"/i/{iid}")).text
+    assert "<span>edited</span>" in (await client.get(f"/i/{iid}")).text
 
 
 async def test_nobody_else_can_edit_your_words(client, browser, sql):

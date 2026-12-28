@@ -1,9 +1,20 @@
-/* The frame around Swagger UI on /docs: the site's night colours. */
-body { margin: 0; background: #0b0d1c; font-family: system-ui, sans-serif; }
-.docs-top { display: flex; gap: 20px; align-items: center; padding: 12px 24px; color: #cfd3f0;
-  background: #080a17; border-bottom: 1px solid #252a55; }
-.docs-top a { color: #b9c4ff; text-decoration: none; }
-.docs-top .docs-brand { display: flex; gap: 10px; align-items: center; font-weight: 700; color: #fff; margin-right: auto; }
-.docs-top span { color: #ffc46b; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; }
-#swagger-ui { background: #fff; max-width: 1100px; margin: 24px auto; border-radius: 14px; overflow: hidden; }
-@media (max-width: 1150px) { #swagger-ui { margin: 0; border-radius: 0; } }
+/* The frame around Swagger UI on /docs, in the site's paper and inks. */
+@font-face { font-family: Schibsted; src: url(../fonts/schibsted.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+body { margin: 0; background: #F1F4F3; color: #00271C; font-family: Schibsted, "Segoe UI", system-ui, sans-serif; }
+.docs-top { display: flex; gap: 26px; align-items: center; height: 72px; padding: 0 clamp(18px, 4.6vw, 76px); font-weight: 600; }
+.docs-top a { color: inherit; text-decoration: none; }
+.docs-top a:hover { text-decoration: underline; text-underline-offset: .35em; }
+.docs-top .docs-brand { display: flex; gap: 11px; align-items: center; font-weight: 900; font-size: 21px; letter-spacing: -.035em; margin-right: auto; }
+.docs-top img { width: 42px; height: 42px; }
+#swagger-ui { max-width: 1240px; margin: 0; padding: 0 calc(clamp(18px, 4.6vw, 76px) - 20px) 80px; }
+.swagger-ui, .swagger-ui .info .title, .swagger-ui .info :is(p, li, h1, h2, h3), .swagger-ui .opblock-tag, .swagger-ui .btn,
+.swagger-ui .opblock .opblock-summary-description, .swagger-ui table thead tr :is(td, th) { font-family: Schibsted, "Segoe UI", system-ui, sans-serif; color: #00271C; }
+.swagger-ui .info .title { font-size: clamp(40px, 6vw, 86px); font-weight: 900; letter-spacing: -.045em; line-height: .95; }
+.swagger-ui .opblock-tag { font-weight: 900; font-size: 30px; letter-spacing: -.035em; border-bottom: 2px solid #00271C; }
+.swagger-ui .opblock { border-radius: 0; box-shadow: none; }
+.swagger-ui .opblock .opblock-summary-method { border-radius: 0; color: #00271C; text-shadow: none; }
+.swagger-ui .opblock.opblock-get { background: #fff; border-color: #00B5D1; } .swagger-ui .opblock.opblock-get .opblock-summary-method { background: #00B5D1; }
+.swagger-ui .opblock.opblock-post { background: #fff; border-color: #FF4A2E; } .swagger-ui .opblock.opblock-post .opblock-summary-method { background: #FF4A2E; }
+.swagger-ui .scheme-container { background: none; box-shadow: none; }
+.swagger-ui .btn.authorize { color: #00271C; border: 2px solid #00271C; border-radius: 99px; } .swagger-ui .btn.authorize svg { fill: #00271C; }
+@media (max-width: 600px) { .docs-top { gap: 14px; } .docs-top span { display: none; } }

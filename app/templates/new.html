@@ -1,14 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ t("common.page_title", page=t("new_question.title")) }}{% endblock %}
+{% block body_class %}wide{% endblock %}
 {% block content %}
-
+<div class="duo">
+<div class="duo-a">
 <h1>{{ t("new_question.title") }}</h1>
 <p class="lede">{{ t("new_question.lede") }}</p>
 
-<p class="issue-meta">{{ t("new_question.posting_as", username=user.username) }}</p>
+<p class="hint">{{ t("new_question.posting_as", username=user.username) }}</p>
 
 {% if error %}<p class="notice">{{ error }}</p>{% endif %}
-
+</div>
+<div class="duo-b">
 <form class="card" method="post" action="/new">
   <input type="hidden" name="csrf" value="{{ csrf_token }}">
 
@@ -48,5 +51,6 @@
 
   <button type="submit">{{ t("new_question.submit") }}</button>
 </form>
-
+</div>
+</div>
 {% endblock %}

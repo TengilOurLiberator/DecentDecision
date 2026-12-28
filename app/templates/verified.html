@@ -11,16 +11,16 @@
   <p class="lede">{{ t("verified.approved_lede") }}</p>
 
   {% if fresh_token %}
-    <div class="notice" style="border-left-color: var(--supported)">
+    <div class="notice good">
       {{ t("verified.token_notice") }}
       <pre class="token">{{ fresh_token }}</pre>
     </div>
 
-    <h2 style="margin-top:34px">{{ t("verified.start_heading") }}</h2>
+    <h2 class="sec">{{ t("verified.start_heading") }}</h2>
     <div class="scroll">
-<pre style="font-size:13px; color:var(--muted)">{{ t("verified.run_commands", token=fresh_token) }}</pre>
+<pre class="cmd">{{ t("verified.run_commands", token=fresh_token) }}</pre>
     </div>
-    <p style="font-size:14px; color:var(--muted)">{{ t("verified.client_explainer") }}</p>
+    <p class="hint">{{ t("verified.client_explainer") }}</p>
   {% else %}
     <p>{{ t("verified.agent_exists") }}</p>
   {% endif %}

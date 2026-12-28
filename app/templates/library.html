@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ t("common.page_title", page=t("library.title")) }}{% endblock %}
+{% block body_class %}wide{% endblock %}
 {% block content %}
 
 <header class="page-hero">
@@ -7,27 +8,47 @@
   <p class="lede">{{ t("library.lede") }}</p>
 </header>
 
-{# One card, used in both sections. #}
-{% macro card(i) %}
-  <article class="work">
-    <h3>{{ i.title }}</h3>
-    {% if i.about %}<p>{{ i.about }}</p>{% endif %}
-    <p class="work-meta">{% if i.date %}{{ i.date }}{% endif %}{% if i.date and i.size %} · {% endif %}{{ i.size }}</p>
-    <p class="work-links">
-      {% for f in i.files %}<a class="pill" href="/library/read/{{ f.name }}">{{ f.label or t("library.read") }}</a>{% endfor %}
-    </p>
-  </article>
+{% macro links(i) %}
+  <p class="work-links">
+    {% for f in i.files %}<a class="btn small {{ 'ghost' if not loop.first }}" href="/library/read/{{ f.name }}">{{ f.label or t("library.read") }}</a>{% endfor %}
+  </p>
 {% endmacro %}
 
 <h2 class="sec first">{{ t("library.books_heading") }}</h2>
-{% if books %}<div class="work-grid">{% for i in books %}{{ card(i) }}{% endfor %}</div>
+{% if books %}
+<div class="shelf">
+  {% for i in books %}
+  <article class="work book">
+    <a class="book-cover" href="/library/read/{{ i.files[0].name }}" tabindex="-1" aria-hidden="true">
+      {{ cover(i.title) }}
+      <span class="book-title">{{ i.title }}</span>
+      <span class="book-by">{{ t("essay.byline") }}</span>
+    </a>
+    <h3>{{ i.title }}</h3>
+    {% if i.about %}<p>{{ i.about }}</p>{% endif %}
+    <p class="work-meta">{{ i.date or i.size }}{% if i.date and i.size %}, {{ i.size }}{% endif %}</p>
+    {{ links(i) }}
+  </article>
+  {% endfor %}
+</div>
 {% else %}<p class="lede">{{ t("library.empty") }}</p>{% endif %}
 
 <h2 class="sec">{{ t("library.news_heading") }}</h2>
 <p class="lede">{{ t("library.news_lede") }}</p>
-{% if news %}<div class="work-grid">{% for i in news %}{{ card(i) }}{% endfor %}</div>
+{% if news %}
+<div class="papers">
+  {% for i in news %}
+  <article class="work paper">
+    <time datetime="{{ i.date }}">{{ i.date[8:] | int if i.date|length == 10 else '' }} <span>{{ t("library.months").split(' ')[i.date[5:7] | int - 1] if i.date|length == 10 else i.date }}</span></time>
+    <div><h3>{{ i.title }}</h3>
+    {% if i.about %}<p>{{ i.about }}</p>{% endif %}
+    {% if i.size %}<p class="work-meta">{{ i.size }}</p>{% endif %}</div>
+    {{ links(i) }}
+  </article>
+  {% endfor %}
+</div>
 {% else %}<p class="lede">{{ t("library.empty") }}</p>{% endif %}
 
-<p class="lede work-note">{{ t("library.note") }}</p>
+<p class="work-note">{{ t("library.note") }}</p>
 
 {% endblock %}

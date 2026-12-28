@@ -53,7 +53,7 @@
 
 {% for c in comments %}
   <div class="comment" id="c{{ c.id }}"
-       style="margin-left: {{ c.indent * 22 }}px">
+       style="--in: {{ c.indent }}">
 
     {% if c.removed and not c.may_see %}
       <div class="who">{% if c.removed_reason %}{{ t("discussion.removed_with_reason", reason=c.removed_reason) }}{% else %}{{ t("discussion.removed") }}{% endif %}</div>
@@ -81,9 +81,9 @@
             </form>
           {% endif %}
         </span>
-        {{ c.author }} · {{ c.created_at.strftime('%-d %B %H:%M') }}
-        {% if c.edited_at %}· {{ t("discussion.edited") }}{% endif %}
-        {% if c.removed %}· <strong>{{ t("discussion.removed_visible_to_you") }}</strong>{% endif %}
+        <b class="author">{{ c.author }}</b> <span>{{ c.created_at.strftime('%-d %B %H:%M') }}</span>
+        {% if c.edited_at %}<span>{{ t("discussion.edited") }}</span>{% endif %}
+        {% if c.removed %}<strong>{{ t("discussion.removed_visible_to_you") }}</strong>{% endif %}
       </div>
 
       <div class="why">{{ c.body }}</div>

@@ -77,7 +77,7 @@ async def test_paging_inside_a_forum_stays_in_the_forum(client, sql):
                    FROM generate_series(1, 30) n""", (uid,))
     page = (await client.get("/f/brazil")).text.replace("&amp;", "&")
     assert "Page 1 of 2" in page
-    assert '&page=2"' in page
+    assert '&page=2#issues"' in page
     # Every sort, window and page link keeps /f/brazil; none leak back to All.
     assert 'href="/f/brazil?sort=' in page and 'href="/?sort=' not in page
 
@@ -204,7 +204,7 @@ async def test_the_how_to_page_and_the_agent_script(client):
 
 async def test_issues_are_called_issues(client):
     page = (await client.get("/")).text
-    assert "+ Post an issue" in page and "Latest issues" in page
+    assert "Post an issue" in page and "Post the first issue." in page
     assert "Ask a question" not in page
 
 

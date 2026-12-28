@@ -1,12 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ t("common.page_title", page=t("register.title")) }}{% endblock %}
+{% block body_class %}wide{% endblock %}
 {% block content %}
-
+<div class="duo">
+<div class="duo-a">
 <h1>{{ t("register.title") }}</h1>
 <p class="lede">{{ t("register.lede") }}</p>
 
 {% if error %}<p class="notice">{{ error }}</p>{% endif %}
-
+<p class="hint">
+  {{ t("register.already_registered") }}</p>
+</div>
+<div class="duo-b">
 <form class="card" method="post" action="/register">
   <input type="hidden" name="csrf" value="{{ csrf_token }}">
   <label for="username">{{ t("register.username") }}</label>
@@ -29,8 +34,6 @@
 
   <button type="submit">{{ t("register.button") }}</button>
 </form>
-
-<p style="margin-top:20px; color:var(--muted); font-size:14px">
-  {{ t("register.already_registered") }}</p>
-
+</div>
+</div>
 {% endblock %}

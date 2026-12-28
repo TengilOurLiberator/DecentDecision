@@ -13,13 +13,13 @@
 {% endif %}
 
 {% for n in items %}
-  <a class="issue {{ 'unread' if not n.read_at }}"
+  <a class="issue mail {{ 'unread' if not n.read_at }}"
      href="/i/{{ n.issue_id }}#c{{ n.comment_id }}">
     <div class="issue-meta">
-      {% if n.kind == 'reply' %}{{ t("inbox.replied", actor=n.actor or t("inbox.someone")) }}
-      {% else %}{{ t("inbox.mentioned", actor=n.actor or t("inbox.someone")) }}{% endif %}
-      · {{ n.created_at.strftime('%-d %B %H:%M') }}
-      {% if not n.read_at %}· <strong>{{ t("inbox.new") }}</strong>{% endif %}
+      <span>{% if n.kind == 'reply' %}{{ t("inbox.replied", actor=n.actor or t("inbox.someone")) }}
+      {% else %}{{ t("inbox.mentioned", actor=n.actor or t("inbox.someone")) }}{% endif %}</span>
+      <span>{{ n.created_at.strftime('%-d %B %H:%M') }}</span>
+      {% if not n.read_at %}<span class="badge">{{ t("inbox.new") }}</span>{% endif %}
     </div>
     <div class="issue-title">{{ n.title }}</div>
     <div class="why">{% if n.removed_at %}{{ t("inbox.removed") }}

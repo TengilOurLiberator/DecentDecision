@@ -200,7 +200,7 @@ async def test_the_logo_and_icons_are_served(client):
     """The header, the tab icon and the link preview all point at files that
     have to exist -- a missing one is a broken image on every single page."""
     page = (await client.get("/")).text
-    assert '<img src="/static/logo-mark.png" alt=""' in page
+    assert '<svg class="mark"' in page                     # drawn in the page itself
     for path, kind in [("/favicon.ico", "image/"),
                        ("/static/logo-mark.png", "image/png"),
                        ("/static/favicon-32.png", "image/png"),

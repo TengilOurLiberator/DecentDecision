@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ t("common.page_title", page=t("reset.title")) }}{% endblock %}
+{% block body_class %}wide{% endblock %}
 {% block content %}
 
 {% if not ok %}
@@ -7,9 +8,10 @@
   <p class="lede">{{ t("reset.expired_lede") }}</p>
   <p><a href="/forgot">{{ t("reset.request_new") }}</a></p>
 {% else %}
-  <h1>{{ t("reset.title") }}</h1>
-
-  {% if error %}<p class="notice">{{ error }}</p>{% endif %}
+  <div class="duo">
+  <div class="duo-a"><h1>{{ t("reset.title") }}</h1></div>
+  <div class="duo-b">
+  {% if error %}<p class="notice bad">{{ error }}</p>{% endif %}
 
   <form class="card" method="post" action="/reset/{{ token }}">
     <input type="hidden" name="csrf" value="{{ csrf_token }}">
@@ -26,6 +28,8 @@
 
     <button type="submit">{{ t("reset.button") }}</button>
   </form>
+  </div>
+  </div>
 {% endif %}
 
 {% endblock %}

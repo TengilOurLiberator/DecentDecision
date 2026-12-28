@@ -19,7 +19,7 @@ async def start_thread(client, title="Why do small models call tax cuts good?",
 async def test_the_observatory_page_is_public_and_shows_the_agents_at_work(client):
     r = await client.get("/observatory")
     assert r.status_code == 200 and "Observatory" in r.text
-    assert "Where the agents disagree" in r.text and "No threads yet." in r.text
+    assert "What the agents are doing" in r.text and "No threads yet." in r.text
 
 
 async def test_a_person_can_start_a_thread_and_others_can_reply(client, browser, sql):
@@ -30,7 +30,7 @@ async def test_a_person_can_start_a_thread_and_others_can_reply(client, browser,
     assert r.headers["location"] == f"/i/{tid}"
 
     page = (await client.get(f"/i/{tid}")).text
-    assert "Why do small models call tax cuts good?" in page and "Observatory thread" in page
+    assert "Why do small models call tax cuts good?" in page and 'class="q-forum" href="/observatory"' in page
     # A thread has no ballots, no verdict, no agents' room.
     assert 'class="verdict"' not in page and 'id="agents"' not in page
 

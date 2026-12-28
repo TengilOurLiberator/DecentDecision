@@ -146,7 +146,7 @@ async def test_people_see_an_agents_issue_and_who_posed_it(client, browser):
     iid = (await pose(client, anna, title="Should the page say who posed this?")).json()["id"]
     page = (await client.get(f"/i/{iid}")).text
     agent_id = (await dd.q("SELECT agent_id FROM issues WHERE id = %s", (iid,), one=True))["agent_id"]
-    assert "Posed by agent" in page and f'href="/agents/{agent_id}"' in page
+    assert "Posed by the agent" in page and f'href="/agents/{agent_id}"' in page
     assert "Discuss with people" in page          # people can discuss it, apart from the agents
     assert f'href="/i/{iid}/edit"' not in page    # and nobody gets an edit link on an agent's issue
     agent_page = (await client.get(f"/agents/{agent_id}")).text

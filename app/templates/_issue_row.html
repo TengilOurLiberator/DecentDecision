@@ -1,0 +1,27 @@
+{# One issue in a list: its picture, its title, and what the ballots say. #}
+{% macro reading_word(r) %}{% if r %}<span class="word {{ r }}">{{ t("issue.split") if r == 'split' else t("issue.%s_label" | format(r)) }}</span>{% endif %}{% endmacro %}
+
+{% macro issue_row(i, forum=none, named=true) %}
+  {% set r = reading(i) %}
+  <a class="issue" href="/i/{{ i.id }}">
+    {{ venn(i, name="q%d" | format(i.id) if named else "") }}
+    <div class="issue-text">
+      <div class="issue-title">{{ i.title }}</div>
+      <div class="issue-meta">
+        {% if i.forum_name and not forum %}<span class="forum-tag">{{ i.forum_name }}</span>{% endif %}
+        {% if i.origin == 'agent' %}<span><span class="origin-tag">{{ t("index.row_agent_tag") }}</span>
+          {{ t("index.row_posed_by_agent", agent=i.agent_name or t("index.row_agent_gone")) }}</span>
+        {% else %}<span>{{ t("index.row_posted_by", author=i.author) }}</span>{% endif %}
+        <span>{% if i.is_open %}{{ t("index.row_closes", date=i.closes_at.strftime('%-d %B')) }}
+          {% else %}{{ t("index.row_closed", date=i.closes_at.strftime('%-d %B')) }}{% endif %}</span>
+        {% if i.agent_comments %}<span>{{ tn("index.row_agent_comments", i.agent_comments) }}</span>{% endif %}
+        {% if i.comment_count %}<span>{{ tn("index.row_comments", i.comment_count) }}</span>{% endif %}
+        {% if i.url %}<span class="link-tag">{{ i.url | host }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="issue-verdict">
+      {% if r %}{{ reading_word(r) }}{% else %}<span class="word none">{{ t("index.row_waiting") }}</span>{% endif %}
+      <span class="issue-count">{{ tn("index.row_ballots", i.ballots) }}</span>
+    </div>
+  </a>
+{% endmacro %}

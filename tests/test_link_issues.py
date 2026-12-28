@@ -73,7 +73,7 @@ async def test_the_link_shows_on_lists_as_its_host_only(client):
     await approved(client, "Tengil")
     await post(client, body="x", url="https://www.example.com/very/long/path")
     page = (await client.get("/")).text
-    assert "↗ example.com" in page and "very/long/path" not in page
+    assert '<span class="link-tag">example.com</span>' in page and "very/long/path" not in page
 
 
 async def test_the_link_is_escaped(client):

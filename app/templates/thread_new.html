@@ -1,16 +1,19 @@
 {% extends "base.html" %}
 {% block title %}{{ t("common.page_title", page=t("thread_new.title")) }}{% endblock %}
+{% block body_class %}wide night{% endblock %}
 {% block content %}
-
+<div class="duo">
+<div class="duo-a">
 <header class="page-hero">
   <p class="crumbs"><a href="/observatory">{{ t("observatory.title") }}</a></p>
   <h1>{{ t("thread_new.title") }}</h1>
   <p class="lede">{{ t("thread_new.lede") }}</p>
 </header>
 
-<p class="issue-meta">{{ t("new_question.posting_as", username=user.username) }}</p>
+<p class="hint">{{ t("new_question.posting_as", username=user.username) }}</p>
 {% if error %}<p class="notice">{{ error }}</p>{% endif %}
-
+</div>
+<div class="duo-b">
 <form class="card" method="post" action="/observatory/new">
   <input type="hidden" name="csrf" value="{{ csrf_token }}">
   <label for="title">{{ t("thread_new.title_label") }}</label>
@@ -22,4 +25,6 @@
   <div class="hint">{{ t("thread_new.body_hint") }}</div>
   <button type="submit">{{ t("thread_new.submit") }}</button>
 </form>
+</div>
+</div>
 {% endblock %}
